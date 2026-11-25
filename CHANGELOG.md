@@ -5,6 +5,93 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+### Adicionado
+
+- **`EvoToast`** (`EvoToastService` + `<evo-toast>`), em `@evolium-kit/toolkit/components`:
+  notificação curta que não bloqueia a página, construída do zero (sem modelo nem biblioteca de
+  referência; padrão de notificações do WAI-ARIA e primitivas do CDK). Abre-se por código:
+  `success/error/warning/info/loading(mensagem, config?)`, `show()`, `promise()` ("a carregar" →
+  sucesso/erro, devolvendo a própria promessa), `dismiss()`/`dismissAll()`. Tons com ícone
+  próprio, 6 posições (`start`/`end` seguem o sentido do texto), descrição, **acção**
+  ("Desfazer"), ×, barra de tempo, clique para fechar, conteúdo rico por `<ng-template>`, e
+  **actualização por `id`** (abrir outro com o mesmo `id` actualiza o aberto). Fila: 3 por
+  posição, o resto espera. O tempo pára com o rato, o foco e o separador escondido, e retoma com o
+  que faltava; erros e esperas não fecham sozinhos. Anunciado por `LiveAnnouncer` (`assertive` no
+  erro). Os toasts ficam por cima dos modais mesmo no *top layer* do navegador (o `z-index` não
+  chega). 19 tokens `--evo-toast-*`; `provideEvoToasts()` e `provideEvoToastMessages()`.
+  Documentação em `components/src/lib/toast/README.md`.
+
+- **`EvoDatePicker`** (`evo-date-picker`), em `@evolium-kit/toolkit/components`: campo de
+  data com calendário, construído do zero (sem modelo), medido ao vivo no
+  `DateInputWidget` do OOUI (MediaWiki, campo "Até à data:" do Wikilivros). Compõe o
+  `EvoTextField` (etiqueta, ajuda, erro, `clearable`), o `EvoButton` e um popover em linha
+  como o do `EvoSelect`. Caixa de texto com **máscara** derivada do `format`
+  (`dd/MM/yyyy` por omissão); painel com as vistas dia → mês → ano, botões Hoje/Limpar,
+  `min`/`max`/`isDateDisabled`, `firstDayOfWeek` (do locale por omissão), `weekNumbers`.
+  O valor é uma **string ISO** (`'2026-11-20'`) ou `null`; texto a meio, impossível ou fora de
+  limites dá `null` e um erro de validação no controlo (`evoDateIncomplete`, `evoDate`,
+  `evoDateMin`, `evoDateMax`, `evoDateDisabled`), em vez do valor antigo escondido do
+  original. Teclado: ↓/Alt+↓ abre (focar não abre), setas movem o dia **sem mudar o valor**,
+  PageUp/PageDown o mês (guardando o dia pretendido: 31 → 28 → 31), Ctrl+PageUp/PageDown o ano,
+  Home/End a semana, Enter/Espaço escolhem, Escape fecha (e só o painel, dentro de um modal),
+  **o Enter nunca submete o formulário**. ARIA de `dialog` + `grid` (`aria-selected`,
+  `aria-current="date"`, nome completo de cada dia por `Intl`). Datas em aritmética de
+  inteiros (nunca `new Date('AAAA-MM-DD')`); locale por omissão `pt` em
+  `provideEvoDatePickerMessages()` (o `LOCALE_ID` é `en-US`). 23 tokens `--evo-date-picker-*`
+  (herdam do `evo-select`). Documentação em `components/src/lib/date-picker/README.md`.
+- **`mask` no `EvoTextField`**: máscara de entrada (`mask="00/00/0000"`; `0` dígito, `A`
+  letra, `*` alfanumérico, `\x` literal). Os literais inserem-se ao escrever o carácter
+  seguinte (o Backspace não fica preso num separador), um carácter recusado não chega a
+  aparecer, o colar normaliza, e o cursor mantém-se ao editar a meio. O `value` — e o que o
+  formulário recebe — é o texto já mascarado; um valor escrito de fora (`writeValue`) também
+  se mostra mascarado. `maxlength` e `inputmode="numeric"` saem da máscara se não se
+  definirem. Só em `type` `text`/`tel`/`search`. Exporta também as funções puras `applyMask`,
+  `evoMaskLength`, `evoMaskIsNumeric` e `evoMaskDeleteStep`. Aditivo: sem `mask`, nada muda.
+
+- **`EvoCheckbox`** (`evo-checkbox`), em `@evolium-kit/toolkit/components`: caixa de
+  verificação construída do zero (sem modelo), medida ao vivo no `Checkbox` do Joy UI
+  (`mui.com/joy-ui/react-checkbox`). `<input type="checkbox">` nativo por baixo; implementa
+  `ControlValueAccessor` (`formControlName`/`[(ngModel)]`, valor `boolean`) e `[(checked)]`.
+  Estado **indeterminado** (`[(indeterminate)]`) pela propriedade nativa do `<input>` — sem
+  `aria-checked`, ao contrário do Joy, que põe `aria-checked="mixed"` com a propriedade nativa a
+  `false`. `readonly` a sério (o nativo ignora-o: clique e Espaço são travados, com
+  `aria-readonly`), `hint`, erro automático do controlo depois de `touched`
+  (`provideEvoCheckboxMessages()`), ícones próprios por slot (`checked-icon`,
+  `unchecked-icon`, `indeterminate-icon`) e `size` sm/md/lg. 11 tokens `--evo-checkbox-*`.
+  O anel de foco tem um mínimo de 2px: o tema por omissão traz `--evo-focus-ring-width: 0px`.
+  Documentação em `components/src/lib/checkbox/README.md`.
+- **`EvoRadioGroup` + `EvoRadio`** (`evo-radio-group`, `evo-radio`): escolha única, também do
+  zero (referência: `Radio`/`RadioGroup` do Joy UI). `role="radiogroup"` nomeado por `label`,
+  radios `<input type="radio">` nativos com `name` único por grupo (as setas, a selecção e o
+  Tab são do navegador). `[(value)]` e `ControlValueAccessor` com valor de **qualquer tipo**
+  (números chegam ao formulário como números; objectos com `compareWith`), opções por dados
+  (`[options]`) ou projectadas, `orientation`, `size`, `card` (cartão clicável), `readonly`,
+  `disabled`, ajuda por opção e por grupo, erro automático (`provideEvoRadioMessages()`). 13
+  tokens `--evo-radio-*`, que herdam dos `--evo-checkbox-*`. Documentação em
+  `components/src/lib/radio/README.md`.
+- **`EvoTooltip`** (`[evoTooltip]`): directiva de dica de contexto, do zero (referência:
+  `Tooltip` do Joy UI), sobre um overlay do CDK. Texto ou `<ng-template>`, 12 posições (vira
+  junto à borda), seta que acompanha o lado real, `followCursor`, atrasos (`enterDelay`,
+  `leaveDelay`, `enterNextDelay`), `[(evoTooltipOpen)]`, `size`. Abre com o rato e com o foco
+  vindo do teclado (não com um clique), Escape fecha só o tooltip (também dentro de um modal), e
+  o painel aceita o ponteiro (WCAG 1.4.13). **Descreve em vez de rotular**
+  (`aria-describedby`), ao contrário do Joy, que põe `aria-label` mesmo em botões com texto
+  visível; `evoTooltipLabel` só para elementos sem texto. 14 tokens `--evo-tooltip-*`
+  (incluindo `z-index`, aplicado em linha). Documentação em
+  `components/src/lib/tooltip/README.md`.
+
+### Alterado
+
+- **`crudToasts()`** (`@evolium-kit/toolkit/crud`): o aviso de sucesso de cada escrita passou a ser um
+  **toast** (`EvoToastService`, não bloqueia) em vez de um modal (`EvoModalService.success`, que
+  obrigava a clicar em OK). O erro continua a ser um modal. Quem dependia de `await` no modal de sucesso
+  não tem equivalente: o hook nunca o esperava.
+- **`EvoDataTable`**: a coluna de selecção passou a usar `EvoCheckbox` (tamanho `sm`) em vez de
+  `<input type="checkbox">` com `accent-color`. O aspecto muda ligeiramente (caixa própria da
+  toolkit) e deixa de existir o estilo `.evo-data-table__checkbox` (a classe continua no
+  elemento, sem estilos próprios). A caixa herda agora os `--evo-checkbox-*`. Quem consultar a
+  caixa no DOM encontra-a em `.evo-data-table__checkbox input`.
+
 ## [0.3.6] - 2026-11-03
 
 ### Adicionado

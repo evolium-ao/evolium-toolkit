@@ -169,15 +169,8 @@
     padding-inline-end: 0;
   }
 
-  .evo-data-table__checkbox {
-    inline-size: 1rem;
-    block-size: 1rem;
-    margin: 0;
-    accent-color: var(--evo-color-primary);
-    cursor: pointer;
-  }
+  /* A caixa de selecção é um `evo-checkbox` (tamanho sm): herda os `--evo-checkbox-*`. */
 
-  .evo-data-table__checkbox:focus-visible,
   .evo-data-table__expand:focus-visible,
   .evo-data-table__sort:focus-visible {
     outline: var(--evo-focus-ring-width) solid var(--evo-focus-ring-color);

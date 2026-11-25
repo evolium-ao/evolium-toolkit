@@ -1,0 +1,228 @@
+/*
+ * REGRA 1: nenhuma declaração `--evo-radio-*` fora de `@layer evo.variants`.
+ * Os valores por omissão vivem no fallback do var(), e herdam os do checkbox
+ * (`--evo-radio-size` → `--evo-checkbox-size` → valor da toolkit).
+ *
+ * REGRA 2: nunca registar estes tokens com @property { initial-value }.
+ */
+
+@layer evo.components {
+  :host {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .evo-radio__control {
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+    color: var(--evo-checkbox-label-color, var(--evo-color-on-surface));
+    font-size: var(--evo-font-size-md);
+  }
+
+  .evo-radio__target {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    inline-size: var(--evo-radio-size, var(--evo-checkbox-size, 1.25rem));
+    block-size: var(--evo-radio-size, var(--evo-checkbox-size, 1.25rem));
+  }
+
+  /* O <input> nativo fica por cima do círculo, transparente: leva o foco e o clique. */
+  .evo-radio__input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .evo-radio__circle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    border: var(--evo-radio-border-width, var(--evo-checkbox-border-width, var(--evo-border-width)))
+      solid
+      var(
+        --evo-radio-border-color,
+        var(--evo-checkbox-border-color, var(--evo-color-border-strong))
+      );
+    border-radius: var(--evo-radius-full);
+    background-color: var(--evo-radio-bg, var(--evo-checkbox-bg, var(--evo-color-surface)));
+    transition:
+      background-color var(--evo-duration-fast) var(--evo-easing),
+      border-color var(--evo-duration-fast) var(--evo-easing);
+    pointer-events: none;
+  }
+
+  .evo-radio__dot {
+    inline-size: var(--evo-radio-dot-size, 40%);
+    block-size: var(--evo-radio-dot-size, 40%);
+    border-radius: var(--evo-radius-full);
+    background-color: var(
+      --evo-radio-dot-color,
+      var(--evo-checkbox-mark-color, var(--evo-color-on-primary))
+    );
+    transform: scale(0);
+    transition: transform var(--evo-duration-fast) var(--evo-easing);
+  }
+
+  /*
+   * Alvo de toque de pelo menos 44×44 px sem mudar o tamanho visível. Está
+   * dentro do <label>, por isso um toque nele também escolhe a opção.
+   */
+  .evo-radio__target::before {
+    content: '';
+    position: absolute;
+    inset-block: min(
+      0px,
+      calc((var(--evo-radio-size, var(--evo-checkbox-size, 1.25rem)) - 44px) / 2)
+    );
+    inset-inline: min(
+      0px,
+      calc((var(--evo-radio-size, var(--evo-checkbox-size, 1.25rem)) - 44px) / 2)
+    );
+  }
+
+  :host([data-evo-checked]) .evo-radio__circle {
+    border-color: var(
+      --evo-radio-bg-checked,
+      var(--evo-checkbox-bg-checked, var(--evo-color-primary))
+    );
+    background-color: var(
+      --evo-radio-bg-checked,
+      var(--evo-checkbox-bg-checked, var(--evo-color-primary))
+    );
+  }
+
+  :host([data-evo-checked]) .evo-radio__dot {
+    transform: scale(1);
+  }
+
+  /* Mínimo de 2px: o tema por omissão tem `--evo-focus-ring-width: 0px` (ver checkbox.css). */
+  .evo-radio__input:focus-visible + .evo-radio__circle {
+    outline: max(var(--evo-focus-ring-width), 2px) solid var(--evo-focus-ring-color);
+    outline-offset: var(--evo-focus-ring-offset);
+  }
+
+  /* O espaço só existe se houver rótulo. */
+  .evo-radio__label {
+    line-height: var(--evo-radio-size, var(--evo-checkbox-size, 1.25rem));
+  }
+
+  .evo-radio__label:not(:empty) {
+    margin-inline-start: var(--evo-radio-gap, var(--evo-checkbox-label-gap, var(--evo-space-sm)));
+  }
+
+  /* A ajuda alinha com o texto do rótulo, por baixo dele. */
+  .evo-radio__hint {
+    margin-block-start: var(--evo-space-xs);
+    margin-inline-start: calc(
+      var(--evo-radio-size, var(--evo-checkbox-size, 1.25rem)) +
+        var(--evo-radio-gap, var(--evo-checkbox-label-gap, var(--evo-space-sm)))
+    );
+    color: var(--evo-field-hint-fg, var(--evo-color-on-surface-muted));
+    font-size: var(--evo-font-size-sm);
+  }
+
+  :host([data-evo-disabled]) {
+    cursor: not-allowed;
+    opacity: var(--evo-checkbox-disabled-opacity, 0.5);
+  }
+
+  :host([data-evo-disabled]) .evo-radio__control {
+    cursor: not-allowed;
+  }
+
+  :host([data-evo-readonly]) .evo-radio__control {
+    cursor: default;
+  }
+
+  /* ------------------------------------------------------------------ cartão */
+
+  :host([data-evo-card]) {
+    box-sizing: border-box;
+    padding: var(--evo-radio-card-padding, var(--evo-space-md));
+    border: var(--evo-border-width) solid
+      var(--evo-radio-card-border-color, var(--evo-color-border));
+    border-radius: var(--evo-radio-card-radius, var(--evo-radius-md));
+    transition:
+      background-color var(--evo-duration-fast) var(--evo-easing),
+      border-color var(--evo-duration-fast) var(--evo-easing);
+  }
+
+  :host([data-evo-card][data-evo-checked]) {
+    border-color: var(--evo-radio-card-border-color-checked, var(--evo-color-primary));
+    background-color: var(--evo-radio-card-bg-checked, var(--evo-color-primary-soft));
+  }
+
+  /* O cartão inteiro é a área de clique: o <label> ocupa-o todo. */
+  :host([data-evo-card]) .evo-radio__control {
+    margin: calc(var(--evo-radio-card-padding, var(--evo-space-md)) * -1);
+    padding: var(--evo-radio-card-padding, var(--evo-space-md));
+  }
+
+  :host([data-evo-card]) .evo-radio__hint {
+    margin-block-start: 0;
+  }
+
+  /* No cartão o foco rodeia-o todo, não só o círculo. */
+  :host([data-evo-card]:has(.evo-radio__input:focus-visible)) {
+    outline: max(var(--evo-focus-ring-width), 2px) solid var(--evo-focus-ring-color);
+    outline-offset: var(--evo-focus-ring-offset);
+  }
+
+  :host([data-evo-card]) .evo-radio__input:focus-visible + .evo-radio__circle {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .evo-radio__circle,
+    .evo-radio__dot,
+    :host([data-evo-card]) {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .evo-radio__circle {
+      border-color: CanvasText;
+    }
+
+    :host([data-evo-checked]) .evo-radio__circle {
+      background-color: Highlight;
+    }
+
+    .evo-radio__dot {
+      background-color: HighlightText;
+    }
+  }
+}
+
+/*
+ * Tamanhos: só sm e lg. O md é o fallback dos var() acima, para que um
+ * `--evo-radio-size`/`--evo-checkbox-size` no :root ainda alcance o tamanho
+ * por omissão.
+ */
+@layer evo.variants {
+  :host([data-evo-size='sm']) {
+    --evo-radio-size: 1rem;
+  }
+
+  :host([data-evo-size='sm']) .evo-radio__control {
+    font-size: var(--evo-font-size-sm);
+  }
+
+  :host([data-evo-size='lg']) {
+    --evo-radio-size: 1.5rem;
+  }
+
+  :host([data-evo-size='lg']) .evo-radio__control {
+    font-size: var(--evo-font-size-lg);
+  }
+}

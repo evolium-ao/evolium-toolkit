@@ -1,0 +1,215 @@
+/*
+ * REGRA 1: nenhuma declaração `--evo-toast-*` neste ficheiro.
+ * O valor por omissão vive no fallback do var(). Declará-lo aqui ganharia por
+ * proximidade a qualquer :root do projecto e tornaria o override global
+ * impossível — sem erro nenhum a avisar. (`--_toast-accent` é só uma variável
+ * interna do cartão, não um token: não tem o prefixo `--evo-`.)
+ *
+ * REGRA 2: nunca registar estes tokens com @property { initial-value }.
+ *
+ * Este ficheiro serve o cartão (`evo-toast`) e o contentor (`evo-toast-region`).
+ * O `--evo-toast-z-index` é lido por `toast.service.ts`, não por aqui.
+ */
+
+@layer evo.components {
+  /* ------------------------------------------------------------- contentor */
+
+  :host(.evo-toast-region) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--evo-toast-gap, var(--evo-space-sm));
+    box-sizing: border-box;
+    inline-size: min(
+      var(--evo-toast-width, 22.5rem),
+      calc(100vw - 2 * var(--evo-toast-offset, var(--evo-space-lg)))
+    );
+  }
+
+  /* O mais recente fica junto à borda por onde entra: em cima nas posições `top-*`. */
+  :host(.evo-toast-region[data-evo-position^='top']) {
+    flex-direction: column-reverse;
+  }
+
+  /* ---------------------------------------------------------------- cartão */
+
+  :host(.evo-toast) {
+    --_toast-accent: var(--evo-color-border-strong);
+
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--evo-space-sm);
+    box-sizing: border-box;
+    inline-size: 100%;
+    overflow: hidden;
+    padding: var(--evo-toast-padding, var(--evo-space-md));
+    border: var(--evo-border-width) solid var(--evo-toast-border-color, var(--evo-color-border));
+    border-inline-start: var(--evo-toast-accent-width, 0.25rem) solid var(--_toast-accent);
+    border-radius: var(--evo-toast-radius, var(--evo-radius-md));
+    background-color: var(--evo-toast-bg, var(--evo-color-surface-raised));
+    color: var(--evo-toast-fg, var(--evo-color-on-surface));
+    box-shadow: var(--evo-toast-shadow, var(--evo-elevation-2));
+    font-family: var(--evo-font-sans);
+    font-size: var(--evo-font-size-md);
+    line-height: 1.4;
+    animation: evo-toast-in var(--evo-toast-duration, var(--evo-duration-fast)) var(--evo-easing);
+  }
+
+  :host(.evo-toast[data-evo-tone='success']) {
+    --_toast-accent: var(--evo-toast-success-color, var(--evo-color-success));
+  }
+
+  :host(.evo-toast[data-evo-tone='error']) {
+    --_toast-accent: var(--evo-toast-error-color, var(--evo-color-danger));
+  }
+
+  :host(.evo-toast[data-evo-tone='warning']) {
+    --_toast-accent: var(--evo-toast-warning-color, var(--evo-color-warning));
+  }
+
+  :host(.evo-toast[data-evo-tone='info']) {
+    --_toast-accent: var(--evo-toast-info-color, var(--evo-color-primary));
+  }
+
+  :host(.evo-toast[data-evo-closing]) {
+    pointer-events: none;
+    animation: evo-toast-out var(--evo-toast-duration, var(--evo-duration-fast)) var(--evo-easing)
+      forwards;
+  }
+
+  .evo-toast__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--evo-toast-icon-size, 1.25rem);
+    block-size: var(--evo-toast-icon-size, 1.25rem);
+    color: var(--_toast-accent);
+  }
+
+  .evo-toast__svg {
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .evo-toast__spinner {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 2px solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: 50%;
+    animation: evo-toast-spin 0.8s linear infinite;
+  }
+
+  .evo-toast__content {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* O tom é dito em voz alta; a cor e o ícone já o mostram a quem vê. */
+  .evo-toast__tone {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .evo-toast__message {
+    font-weight: 600;
+  }
+
+  .evo-toast__description {
+    margin-block-start: 0.125rem;
+    color: var(--evo-color-on-surface-muted);
+    font-size: var(--evo-toast-description-font-size, var(--evo-font-size-sm));
+  }
+
+  .evo-toast__action,
+  .evo-toast__close {
+    flex: none;
+    /* Os botões ficam alinhados com a primeira linha de texto, sem esticar o cartão. */
+    margin-block: calc(-1 * var(--evo-space-xs));
+  }
+
+  .evo-toast__action {
+    margin-inline-start: var(--evo-space-xs);
+  }
+
+  .evo-toast__close .evo-toast__svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .evo-toast__progress {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    block-size: var(--evo-toast-progress-height, 0.1875rem);
+    background-color: var(--_toast-accent);
+    animation: evo-toast-progress linear forwards;
+  }
+
+  :host(.evo-toast[data-evo-paused]) .evo-toast__progress {
+    animation-play-state: paused;
+  }
+
+  @keyframes evo-toast-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes evo-toast-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes evo-toast-progress {
+    from {
+      inline-size: 100%;
+    }
+    to {
+      inline-size: 0;
+    }
+  }
+
+  @keyframes evo-toast-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :host(.evo-toast),
+    :host(.evo-toast[data-evo-closing]),
+    .evo-toast__spinner {
+      animation: none;
+    }
+
+    /* Uma barra a encolher é movimento contínuo: com movimento reduzido não se mostra. */
+    .evo-toast__progress {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :host(.evo-toast) {
+      border-color: CanvasText;
+    }
+
+    .evo-toast__progress {
+      background-color: Highlight;
+    }
+  }
+}

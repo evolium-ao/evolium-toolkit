@@ -1,0 +1,117 @@
+<evo-card>
+  <h2 slot="title">Checkbox</h2>
+  <p class="muted">
+    <code>&lt;input type="checkbox"&gt;</code> nativo por baixo: clicar no texto e Espaço alternam,
+    Enter não.
+  </p>
+
+  <h3>Básico</h3>
+  <div class="row row--fields">
+    <evo-checkbox id="cb-basico" [(checked)]="basico">Receber avisos</evo-checkbox>
+    <span class="muted" id="cb-basico-estado">checked = {{ basico() }}</span>
+  </div>
+
+  <h3>Tamanhos</h3>
+  <div class="row row--fields">
+    @for (t of ['sm', 'md', 'lg']; track t) {
+      <evo-checkbox [size]="t" [checked]="true">Tamanho {{ t }}</evo-checkbox>
+    }
+  </div>
+
+  <h3>Indeterminado (pai e filhos)</h3>
+  <div class="stack" id="cb-grupo">
+    <evo-checkbox
+      [checked]="todas()"
+      [indeterminate]="algumas()"
+      (checkedChange)="marcarTodas($event)"
+    >
+      Documentos
+    </evo-checkbox>
+    <div class="stack" style="margin-inline-start: 1.5rem">
+      @for (f of filhos(); track f.id) {
+        <evo-checkbox [checked]="f.marcada" (checkedChange)="marcar(f.id, $event)">{{
+          f.nome
+        }}</evo-checkbox>
+      }
+    </div>
+  </div>
+
+  <h3>Desactivada, só de leitura e inválida</h3>
+  <div class="row row--fields">
+    <evo-checkbox id="cb-desactivada" disabled>Desactivada</evo-checkbox>
+    <evo-checkbox disabled [checked]="true">Desactivada e marcada</evo-checkbox>
+    <evo-checkbox id="cb-leitura" readonly [checked]="true">Só de leitura</evo-checkbox>
+    <evo-checkbox invalid hint="Com a borda de erro.">Inválida</evo-checkbox>
+  </div>
+
+  <h3>Num formulário (ajuda, obrigatória, erro)</h3>
+  <form [formGroup]="formulario" (ngSubmit)="enviar()" class="form-demo" id="cb-form" novalidate>
+    <evo-checkbox formControlName="termos" hint="Pode ler os termos a qualquer altura.">
+      Aceito os termos
+    </evo-checkbox>
+    <evo-checkbox formControlName="novidades">Quero receber novidades</evo-checkbox>
+    <div class="row">
+      <button evoButton type="submit">Enviar</button>
+      <span class="muted" id="cb-form-estado">{{ enviado() }}</span>
+    </div>
+  </form>
+
+  <h3>Ícones próprios</h3>
+  <div class="row row--fields">
+    <evo-checkbox [checked]="true">
+      <svg slot="checked-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="m12 2 3 7 7 .5-5.5 4.5L18 21l-6-4-6 4 1.5-7L2 9.5 9 9z" />
+      </svg>
+      Favorito (estrela)
+    </evo-checkbox>
+    <evo-checkbox>
+      <svg
+        slot="unchecked-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="m12 2 3 7 7 .5-5.5 4.5L18 21l-6-4-6 4 1.5-7L2 9.5 9 9z" />
+      </svg>
+      Ícone quando desmarcada
+    </evo-checkbox>
+  </div>
+
+  <h3>Tokens</h3>
+  <div class="row row--fields">
+    <evo-checkbox
+      id="cb-token-instancia"
+      [checked]="true"
+      [evoTokens]="{
+        'checkbox-bg-checked': '#0d9488',
+        'checkbox-radius': '9999px',
+        'checkbox-size': '28px',
+        'checkbox-mark-size': '60%',
+      }"
+    >
+      Só esta (verde, redonda, 28px)
+    </evo-checkbox>
+    <section [evoTokens]="{ 'checkbox-bg-checked': '#7c3aed', 'checkbox-border-color': '#7c3aed' }">
+      <div class="stack" id="cb-token-subarvore">
+        <evo-checkbox [checked]="true">Subárvore roxa</evo-checkbox>
+        <evo-checkbox>Também (desmarcada, borda roxa)</evo-checkbox>
+      </div>
+    </section>
+  </div>
+
+  <h3>Dentro de um modal</h3>
+  <button evoButton variant="outline" id="cb-abrir-modal" (click)="aberto.set(true)">
+    Abrir modal
+  </button>
+  <evo-modal [(open)]="aberto" heading="Preferências">
+    <div class="stack">
+      <evo-checkbox [(checked)]="noModal">Receber avisos por email</evo-checkbox>
+      <evo-checkbox [checked]="true" disabled>Obrigatória</evo-checkbox>
+    </div>
+    <div slot="footer">
+      <button evoButton (click)="aberto.set(false)">Fechar</button>
+    </div>
+  </evo-modal>
+</evo-card>

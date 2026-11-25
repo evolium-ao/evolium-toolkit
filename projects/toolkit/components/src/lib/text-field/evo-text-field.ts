@@ -41,6 +41,7 @@ import {
   evoSelectDefaultSearch,
 } from '../select/select-option';
 import { EVO_TEXT_FIELD_MESSAGES, EvoErrorMessage } from './text-field.messages';
+import { applyMask, evoMaskDeleteStep, evoMaskIsNumeric, evoMaskLength } from './text-field.mask';
 
 /* eslint-disable @typescript-eslint/ban-types */
 
@@ -189,8 +190,8 @@ let proximoId = 0;
             [attr.aria-activedescendant]="autoCompletar() && painelVisivel() ? activoId() : null"
             [attr.aria-busy]="autoCompletar() && loading() ? 'true' : null"
             [attr.autocomplete]="autoCompletar() ? 'off' : autocomplete() || null"
-            [attr.inputmode]="inputmode() || null"
-            [attr.maxlength]="maxlength() ?? null"
+            [attr.inputmode]="inputmodeEfectivo() || null"
+            [attr.maxlength]="maxlengthEfectivo() ?? null"
             [attr.aria-invalid]="invalido() ? 'true' : null"
             [attr.aria-required]="obrigatorio() ? 'true' : null"
             [attr.aria-describedby]="descritoPor()"
@@ -467,6 +468,15 @@ export class EvoTextField<V = string, D = unknown> implements ControlValueAccess
 
   readonly autocomplete = input('');
   readonly inputmode = input('');
+  /**
+   * Máscara de entrada, ex.: `00/00/0000`. `0` é um dígito, `A` uma letra, `*`
+   * uma letra ou dígito, `\x` um literal, e qualquer outro carácter é literal
+   * (inserido ao escrever o carácter seguinte). Só em `type="text"`, `tel` e
+   * `search`; nos outros tipos é ignorada. O `value` (e o que o formulário
+   * recebe) é o texto **já com a máscara**. Se não se definirem, o `maxlength`
+   * e o `inputmode` (numérico, se a máscara só tiver dígitos) saem dela.
+   */
+  readonly mask = input('');
   readonly maxlength = input<number | undefined, unknown>(undefined, {
     transform: (v: unknown) => (v == null || v === '' ? undefined : numberAttribute(v)),
   });
@@ -544,6 +554,21 @@ export class EvoTextField<V = string, D = unknown> implements ControlValueAccess
 
   protected readonly inactivo = computed(() => this.disabled() || this.desactivadoPeloForm());
 
+  /** A máscara em vigor: só em tipos de texto (o `setSelectionRange` não existe em `number`). */
+  private readonly mascara = computed<string | null>(() => {
+    const m = this.mask();
+    const tipo = this.type();
+    return m && (tipo === 'text' || tipo === 'tel' || tipo === 'search') ? m : null;
+  });
+  protected readonly maxlengthEfectivo = computed(() => {
+    const m = this.mascara();
+    return this.maxlength() ?? (m ? evoMaskLength(m) : undefined);
+  });
+  protected readonly inputmodeEfectivo = computed(() => {
+    const m = this.mascara();
+    return this.inputmode() || (m && evoMaskIsNumeric(m) ? 'numeric' : '');
+  });
+
   /** Aceita `autoComplete` e `autocomplete`: o atributo nativo é minúsculo, e é fácil trocá-los. */
   protected readonly autoCompletar = computed(() => this.type().toLowerCase() === 'autocomplete');
 
@@ -569,7 +594,11 @@ export class EvoTextField<V = string, D = unknown> implements ControlValueAccess
    */
   private readonly textoDoValor = computed(() => {
     const valor = this.value();
-    if (!this.autoCompletar()) return valor == null ? '' : String(valor);
+    if (!this.autoCompletar()) {
+      const texto = valor == null ? '' : String(valor);
+      const m = this.mascara();
+      return m ? applyMask(texto, m).text : texto;
+    }
     const escolhida = this.opcaoEscolhida();
     if (escolhida) return escolhida.label;
     return typeof valor === 'string' || typeof valor === 'number' ? String(valor) : '';
@@ -703,8 +732,38 @@ export class EvoTextField<V = string, D = unknown> implements ControlValueAccess
       this.escreverAutoCompletar(bruto);
       return;
     }
+    const m = this.mascara();
+    if (m) {
+      this.escreverComMascara(evento as InputEvent, m);
+      return;
+    }
     this.value.set(bruto as V);
     this.aoMudarForm(this.paraForm(bruto));
+  }
+
+  /**
+   * Cada tecla com `mask`. O `<input>` e o cursor são escritos à mão: um carácter
+   * recusado deixa o texto igual ao anterior, o `texto()` não muda, e o `[value]`
+   * não voltaria a correr — o carácter ficaria à vista.
+   */
+  private escreverComMascara(evento: InputEvent, mask: string): void {
+    const el = evento.target as HTMLInputElement;
+    const anterior = this.texto();
+    const cursor = el.selectionStart ?? el.value.length;
+    let resultado = applyMask(el.value, mask, cursor);
+    // Um Backspace/Delete que só tirou um separador não mudava nada: apaga o campo vizinho.
+    const tipo = evento.inputType ?? '';
+    if (resultado.text === anterior && tipo.startsWith('delete')) {
+      resultado =
+        tipo === 'deleteContentForward'
+          ? evoMaskDeleteStep(anterior, cursor, 'forward', mask)
+          : evoMaskDeleteStep(anterior, cursor + 1, 'backward', mask);
+    }
+    el.value = resultado.text;
+    el.setSelectionRange(resultado.caret, resultado.caret);
+    if (resultado.text === anterior) return;
+    this.value.set(resultado.text as V);
+    this.aoMudarForm(resultado.text);
   }
 
   /** `touched` só ao sair do campo — o erro não aparece a meio da escrita. */
@@ -914,7 +973,9 @@ export class EvoTextField<V = string, D = unknown> implements ControlValueAccess
     if (this.autoCompletar()) {
       this.value.set((valor === undefined ? null : valor) as V);
     } else {
-      this.value.set((valor == null ? '' : String(valor)) as V);
+      const texto = valor == null ? '' : String(valor);
+      const m = this.mascara();
+      this.value.set((m ? applyMask(texto, m).text : texto) as V);
     }
     // Um `reset()` para o mesmo valor não mexe no `value`, mas apaga o texto escrito.
     this.texto.set(this.textoDoValor());

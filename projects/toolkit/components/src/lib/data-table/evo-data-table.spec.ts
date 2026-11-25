@@ -274,10 +274,12 @@ describe('EvoDataTable', () => {
       render();
     });
 
+    // A caixa é um `evo-checkbox`: o `<input>` nativo está lá dentro.
     const caixas = () => [
-      ...host.querySelectorAll<HTMLInputElement>('td .evo-data-table__checkbox'),
+      ...host.querySelectorAll<HTMLInputElement>('td .evo-data-table__checkbox input'),
     ];
-    const caixaPagina = () => host.querySelector<HTMLInputElement>('th .evo-data-table__checkbox')!;
+    const caixaPagina = () =>
+      host.querySelector<HTMLInputElement>('th .evo-data-table__checkbox input')!;
 
     it('marcar uma linha actualiza o [(selection)] e o data-evo-selected', () => {
       caixas()[1].click();

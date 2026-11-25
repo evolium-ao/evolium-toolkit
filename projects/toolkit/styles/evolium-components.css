@@ -45,6 +45,15 @@
     margin-block-start: var(--evo-space-md);
   }
 
+  /*
+   * Ícones próprios do evo-checkbox (`slot="checked-icon"`, `"unchecked-icon"`,
+   * `"indeterminate-icon"`): conteúdo projectado, fora do alcance do `styleUrl`.
+   */
+  .evo-checkbox__mark > :is(svg, img)[slot$='-icon'] {
+    inline-size: var(--evo-checkbox-mark-size, 75%);
+    block-size: var(--evo-checkbox-mark-size, 75%);
+  }
+
   /* Ícones projectados no evo-text-field: também conteúdo projectado. */
   .evo-text-field :is([slot='prefix'], [slot='suffix']) {
     display: inline-flex;

@@ -1,0 +1,255 @@
+/*
+ * REGRA 1: nenhuma declaração `--evo-date-picker-*` neste ficheiro.
+ * O valor por omissão vive no fallback do var() (e herda, quando faz sentido, os
+ * `--evo-select-*`: date-picker → select → semântico). Declará-lo aqui ganharia
+ * por proximidade a qualquer :root do projecto e tornaria o override global
+ * impossível — sem erro nenhum a avisar.
+ *
+ * REGRA 2: nunca registar estes tokens com @property { initial-value }.
+ *
+ * A caixa de texto é um `evo-text-field` (herda `--evo-text-field-*`/`--evo-input-*`) e os
+ * botões do cabeçalho e do rodapé são `evoButton` (`--evo-button-*`): aqui só o painel.
+ * O painel é um popover em linha (como o do `evo-select`), por isso herda os `[evoTokens]`
+ * do ancestral e não precisa de `z-index` (fica no top layer).
+ */
+
+@layer evo.components {
+  :host {
+    display: block;
+  }
+
+  /* ------------------------------------------------------------------ painel */
+
+  /* O pane do CDK é flex em linha: o painel não deve encolher nem esticar. */
+  .evo-date-picker__panel {
+    box-sizing: border-box;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: var(--evo-space-xs);
+    inline-size: var(
+      --evo-date-picker-panel-width,
+      calc(
+        7 * var(--evo-date-picker-day-size, 2.5rem) + 2 *
+          var(--evo-date-picker-panel-padding, var(--evo-space-sm))
+      )
+    );
+    max-inline-size: 100vi;
+    margin-block: var(
+        --evo-date-picker-panel-offset,
+        var(--evo-select-panel-offset, var(--evo-space-xs))
+      )
+      0;
+    padding: var(--evo-date-picker-panel-padding, var(--evo-space-sm));
+    border: var(--evo-border-width) solid
+      var(
+        --evo-date-picker-panel-border-color,
+        var(--evo-select-panel-border-color, var(--evo-color-border))
+      );
+    border-radius: var(
+      --evo-date-picker-panel-radius,
+      var(--evo-select-panel-radius, var(--evo-radius-md))
+    );
+    background-color: var(
+      --evo-date-picker-panel-bg,
+      var(--evo-select-panel-bg, var(--evo-color-surface-raised))
+    );
+    box-shadow: var(
+      --evo-date-picker-panel-shadow,
+      var(
+        --evo-select-panel-shadow,
+        0 8px 24px color-mix(in srgb, var(--evo-color-on-surface) 16%, transparent)
+      )
+    );
+    color: var(--evo-color-on-surface);
+    font-family: var(--evo-font-sans);
+    font-size: var(--evo-font-size-md);
+    outline: none;
+  }
+
+  .evo-date-picker__panel[data-evo-side='top'] {
+    margin-block: 0
+      var(--evo-date-picker-panel-offset, var(--evo-select-panel-offset, var(--evo-space-xs)));
+  }
+
+  /* ------------------------------------------------------------- cabeçalho */
+
+  .evo-date-picker__header {
+    display: flex;
+    align-items: center;
+    gap: var(--evo-space-xs);
+    min-block-size: var(--evo-date-picker-header-height, 2.25rem);
+  }
+
+  .evo-date-picker__label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding: var(--evo-space-xs) var(--evo-space-sm);
+    border: 0;
+    border-radius: var(--evo-date-picker-day-radius, var(--evo-radius-sm));
+    background: transparent;
+    color: var(--evo-date-picker-label-fg, var(--evo-color-on-surface));
+    font: inherit;
+    font-weight: var(--evo-date-picker-label-font-weight, 600);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color
+      var(--evo-date-picker-transition-duration, var(--evo-duration-fast)) var(--evo-easing);
+  }
+
+  /* "novembro de 2026" → "Novembro de 2026" (o `capitalize` poria também o "De" em maiúscula). */
+  .evo-date-picker__label::first-letter {
+    text-transform: uppercase;
+  }
+
+  .evo-date-picker__label:hover:not(:disabled) {
+    background-color: var(
+      --evo-date-picker-day-hover-bg,
+      var(--evo-select-option-hover-bg, var(--evo-color-surface-sunken))
+    );
+  }
+
+  .evo-date-picker__label:disabled {
+    cursor: default;
+  }
+
+  /* ------------------------------------------------------------------ grelha */
+
+  .evo-date-picker__grid {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .evo-date-picker__grid th,
+  .evo-date-picker__grid td {
+    padding: 0;
+    text-align: center;
+  }
+
+  .evo-date-picker__dia-semana {
+    padding-block: var(--evo-space-xs);
+    color: var(--evo-date-picker-weekday-fg, var(--evo-color-on-surface-muted));
+    font-size: var(--evo-font-size-sm);
+    font-weight: var(--evo-date-picker-weekday-font-weight, 600);
+    text-transform: capitalize;
+  }
+
+  .evo-date-picker__semana {
+    inline-size: 2.25rem;
+    color: var(--evo-date-picker-week-number-fg, var(--evo-color-on-surface-muted));
+    font-size: var(--evo-font-size-sm);
+    font-weight: 400;
+  }
+
+  /* Dias e células de mês/ano partilham o aspecto. */
+  .evo-date-picker__dia,
+  .evo-date-picker__celula {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--evo-date-picker-day-size, 2.5rem);
+    padding: 0;
+    border: var(--evo-border-width) solid transparent;
+    border-radius: var(--evo-date-picker-day-radius, var(--evo-radius-sm));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-transform: capitalize;
+    cursor: pointer;
+    transition:
+      background-color var(--evo-date-picker-transition-duration, var(--evo-duration-fast))
+        var(--evo-easing),
+      color var(--evo-date-picker-transition-duration, var(--evo-duration-fast)) var(--evo-easing);
+  }
+
+  .evo-date-picker__dia:hover,
+  .evo-date-picker__celula:hover {
+    background-color: var(
+      --evo-date-picker-day-hover-bg,
+      var(--evo-select-option-hover-bg, var(--evo-color-surface-sunken))
+    );
+  }
+
+  .evo-date-picker__dia[data-evo-outside] {
+    color: var(--evo-date-picker-day-outside-fg, var(--evo-color-on-surface-muted));
+  }
+
+  .evo-date-picker__dia[data-evo-today] {
+    border-color: var(--evo-date-picker-day-today-border-color, var(--evo-color-primary));
+  }
+
+  .evo-date-picker__dia[data-evo-selected],
+  .evo-date-picker__celula[data-evo-selected] {
+    background-color: var(
+      --evo-date-picker-day-selected-bg,
+      var(--evo-select-option-selected-bg, var(--evo-color-primary))
+    );
+    color: var(
+      --evo-date-picker-day-selected-fg,
+      var(--evo-select-option-selected-fg, var(--evo-color-on-primary))
+    );
+  }
+
+  /* Bloqueado: continua focável (aria-disabled), mas não se escolhe. */
+  .evo-date-picker__dia[data-evo-disabled] {
+    color: var(--evo-date-picker-day-disabled-fg, var(--evo-color-on-surface-muted));
+    opacity: var(--evo-date-picker-day-disabled-opacity, 0.45);
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+
+  /* Mínimo de 2px: o tema por omissão tem `--evo-focus-ring-width: 0px` (ver checkbox.css). */
+  .evo-date-picker__dia:focus-visible,
+  .evo-date-picker__celula:focus-visible,
+  .evo-date-picker__label:focus-visible {
+    outline: max(var(--evo-focus-ring-width), 2px) solid var(--evo-focus-ring-color);
+    outline-offset: var(--evo-focus-ring-offset);
+  }
+
+  .evo-date-picker__celulas {
+    display: grid;
+    gap: var(--evo-space-xs);
+  }
+
+  .evo-date-picker__celulas[data-evo-cols='3'] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .evo-date-picker__celulas[data-evo-cols='5'] {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  /* ----------------------------------------------------------------- rodapé */
+
+  .evo-date-picker__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--evo-space-xs);
+    padding-block-start: var(--evo-space-xs);
+    border-block-start: var(--evo-border-width) solid
+      var(
+        --evo-date-picker-panel-border-color,
+        var(--evo-select-panel-border-color, var(--evo-color-border))
+      );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .evo-date-picker__dia,
+    .evo-date-picker__celula,
+    .evo-date-picker__label {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .evo-date-picker__panel {
+      border-color: CanvasText;
+    }
+
+    .evo-date-picker__dia[data-evo-selected],
+    .evo-date-picker__celula[data-evo-selected] {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

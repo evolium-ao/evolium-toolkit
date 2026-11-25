@@ -1,0 +1,135 @@
+/*
+ * REGRA 1: nenhuma declaração `--evo-tooltip-*` neste ficheiro.
+ * O valor por omissão vive no fallback do var(). Declará-lo aqui ganharia por
+ * proximidade a qualquer :root do projecto e tornaria o override global
+ * impossível — sem erro nenhum a avisar.
+ *
+ * REGRA 2: nunca registar estes tokens com @property { initial-value }.
+ */
+
+@layer evo.components {
+  /*
+   * A folga ao gatilho é a margem do painel, do lado por onde ele toca no
+   * gatilho. Fica dentro do `.cdk-overlay-pane`, que apanha o ponteiro: passar
+   * do gatilho para o painel atravessa a folga sem o tooltip fechar.
+   * `left`/`right` seguem o sentido do texto (início/fim), como o `start`/`end`
+   * do CDK.
+   */
+  :host {
+    display: block;
+  }
+
+  :host([data-evo-placement^='top']) {
+    margin-block-end: var(--evo-tooltip-offset, 0.625rem);
+  }
+
+  :host([data-evo-placement^='bottom']) {
+    margin-block-start: var(--evo-tooltip-offset, 0.625rem);
+  }
+
+  :host([data-evo-placement^='left']) {
+    margin-inline-end: var(--evo-tooltip-offset, 0.625rem);
+  }
+
+  :host([data-evo-placement^='right']) {
+    margin-inline-start: var(--evo-tooltip-offset, 0.625rem);
+  }
+
+  .evo-tooltip__body {
+    position: relative;
+    box-sizing: border-box;
+    max-inline-size: var(--evo-tooltip-max-width, 20rem);
+    padding-block: var(--evo-tooltip-padding-block, var(--evo-space-xs));
+    padding-inline: var(--evo-tooltip-padding-inline, var(--evo-space-sm));
+    border: var(--evo-border-width) solid
+      var(--evo-tooltip-border-color, var(--evo-tooltip-bg, var(--evo-color-on-surface)));
+    border-radius: var(--evo-tooltip-radius, var(--evo-radius-md));
+    background-color: var(--evo-tooltip-bg, var(--evo-color-on-surface));
+    color: var(--evo-tooltip-fg, var(--evo-color-surface));
+    box-shadow: var(--evo-tooltip-shadow, var(--evo-elevation-2));
+    font-size: var(--evo-tooltip-font-size, var(--evo-font-size-sm));
+    font-weight: var(--evo-tooltip-font-weight, 400);
+    line-height: var(--evo-tooltip-line-height, 1.4);
+    overflow-wrap: anywhere;
+  }
+
+  /* ------------------------------------------------------------------- seta */
+
+  /* Um losango do tamanho do token, metade dentro do painel, no lado do gatilho. */
+  .evo-tooltip__arrow {
+    position: absolute;
+    inline-size: var(--evo-tooltip-arrow-size, 0.5rem);
+    block-size: var(--evo-tooltip-arrow-size, 0.5rem);
+    background-color: var(--evo-tooltip-bg, var(--evo-color-on-surface));
+    transform: rotate(45deg);
+  }
+
+  :host([data-evo-placement^='top']) .evo-tooltip__arrow {
+    inset-block-end: calc(var(--evo-tooltip-arrow-size, 0.5rem) / -2);
+  }
+
+  :host([data-evo-placement^='bottom']) .evo-tooltip__arrow {
+    inset-block-start: calc(var(--evo-tooltip-arrow-size, 0.5rem) / -2);
+  }
+
+  :host([data-evo-placement^='left']) .evo-tooltip__arrow {
+    inset-inline-end: calc(var(--evo-tooltip-arrow-size, 0.5rem) / -2);
+  }
+
+  :host([data-evo-placement^='right']) .evo-tooltip__arrow {
+    inset-inline-start: calc(var(--evo-tooltip-arrow-size, 0.5rem) / -2);
+  }
+
+  /* Ao longo do lado: ao centro, ou junto ao início/fim quando o painel se alinha a eles. */
+  :host([data-evo-placement^='top']) .evo-tooltip__arrow,
+  :host([data-evo-placement^='bottom']) .evo-tooltip__arrow {
+    inset-inline-start: calc(50% - var(--evo-tooltip-arrow-size, 0.5rem) / 2);
+  }
+
+  :host([data-evo-placement^='left']) .evo-tooltip__arrow,
+  :host([data-evo-placement^='right']) .evo-tooltip__arrow {
+    inset-block-start: calc(50% - var(--evo-tooltip-arrow-size, 0.5rem) / 2);
+  }
+
+  :host([data-evo-placement='top-start']) .evo-tooltip__arrow,
+  :host([data-evo-placement='bottom-start']) .evo-tooltip__arrow {
+    inset-inline-start: var(--evo-space-md);
+  }
+
+  :host([data-evo-placement='top-end']) .evo-tooltip__arrow,
+  :host([data-evo-placement='bottom-end']) .evo-tooltip__arrow {
+    inset-inline-start: auto;
+    inset-inline-end: var(--evo-space-md);
+  }
+
+  :host([data-evo-placement='left-start']) .evo-tooltip__arrow,
+  :host([data-evo-placement='right-start']) .evo-tooltip__arrow {
+    inset-block-start: var(--evo-space-md);
+  }
+
+  :host([data-evo-placement='left-end']) .evo-tooltip__arrow,
+  :host([data-evo-placement='right-end']) .evo-tooltip__arrow {
+    inset-block-start: auto;
+    inset-block-end: var(--evo-space-md);
+  }
+
+  @media (forced-colors: active) {
+    .evo-tooltip__body {
+      border-color: CanvasText;
+    }
+  }
+}
+
+/*
+ * Tamanhos: só mudam o corpo do texto, em proporção ao token (ou à omissão).
+ * Não declaram nenhum token.
+ */
+@layer evo.variants {
+  :host([data-evo-size='sm']) .evo-tooltip__body {
+    font-size: calc(var(--evo-tooltip-font-size, var(--evo-font-size-sm)) * 0.85);
+  }
+
+  :host([data-evo-size='lg']) .evo-tooltip__body {
+    font-size: calc(var(--evo-tooltip-font-size, var(--evo-font-size-sm)) * 1.15);
+  }
+}

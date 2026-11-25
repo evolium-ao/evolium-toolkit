@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { EvoModalService } from '@evolium-kit/toolkit/components';
+import { EvoModalService, EvoToastService } from '@evolium-kit/toolkit/components';
 import { EvoCrudHooks, EvoCrudOperation } from '../crud.types';
 
 /** Textos do `crudToasts()`. */
@@ -16,7 +16,8 @@ const VERBO: Readonly<Record<EvoCrudOperation, string>> = {
 };
 
 /**
- * Avisa sucesso e erro de cada escrita com o `EvoModalService`.
+ * Avisa o sucesso de cada escrita com um toast (`EvoToastService`, não bloqueia a
+ * página) e o erro com um modal (`EvoModalService`, que pede que se leia).
  *
  * Chama `inject()`: como hook local, `hooks: [crudToasts()]` num campo de
  * classe; como global, pela fábrica `withPlugin(crudPlugin(), { hooks: [() => crudToasts()] })`.
@@ -26,12 +27,13 @@ const VERBO: Readonly<Record<EvoCrudOperation, string>> = {
  */
 export function crudToasts(messages: EvoCrudToastMessages = {}): EvoCrudHooks {
   const modals = inject(EvoModalService);
+  const toasts = inject(EvoToastService);
 
   return {
     name: 'crud-toasts',
-    afterCreate: () => void modals.success(messages.create ?? 'Registo guardado com sucesso.'),
-    afterUpdate: () => void modals.success(messages.update ?? 'Registo actualizado com sucesso.'),
-    afterRemove: () => void modals.success(messages.remove ?? 'Registo apagado com sucesso.'),
+    afterCreate: () => void toasts.success(messages.create ?? 'Registo guardado com sucesso.'),
+    afterUpdate: () => void toasts.success(messages.update ?? 'Registo actualizado com sucesso.'),
+    afterRemove: () => void toasts.success(messages.remove ?? 'Registo apagado com sucesso.'),
     onError: (_ctx, error, operation, { shownInForm }) => {
       if (shownInForm) return;
       // `error` é sempre um EvoError: no original, `instanceof Error` falhava

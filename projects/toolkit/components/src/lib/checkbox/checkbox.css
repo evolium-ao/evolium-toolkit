@@ -1,0 +1,190 @@
+/*
+ * REGRA 1: nenhuma declaração `--evo-checkbox-*` fora de `@layer evo.variants`.
+ * O valor por omissão vive no fallback do var(). Declará-lo aqui ganharia por
+ * proximidade a qualquer :root do projecto e tornaria o override global
+ * impossível — sem erro nenhum a avisar.
+ *
+ * REGRA 2: nunca registar estes tokens com @property { initial-value }.
+ */
+
+@layer evo.components {
+  :host {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+  }
+
+  .evo-checkbox__control {
+    display: inline-flex;
+    align-items: flex-start;
+    cursor: pointer;
+    color: var(--evo-checkbox-label-color, var(--evo-color-on-surface));
+    font-size: var(--evo-font-size-md);
+  }
+
+  /* O <input> nativo fica por cima da caixa, transparente: leva o foco e o clique. */
+  .evo-checkbox__target {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    inline-size: var(--evo-checkbox-size, 1.25rem);
+    block-size: var(--evo-checkbox-size, 1.25rem);
+  }
+
+  .evo-checkbox__input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .evo-checkbox__box {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    border: var(--evo-checkbox-border-width, var(--evo-border-width)) solid
+      var(--evo-checkbox-border-color, var(--evo-color-border-strong));
+    border-radius: var(--evo-checkbox-radius, var(--evo-radius-sm));
+    background-color: var(--evo-checkbox-bg, var(--evo-color-surface));
+    transition:
+      background-color var(--evo-duration-fast) var(--evo-easing),
+      border-color var(--evo-duration-fast) var(--evo-easing);
+    pointer-events: none;
+  }
+
+  /*
+   * Alvo de toque de pelo menos 44×44 px sem mudar o tamanho visível. O
+   * pseudo-elemento está dentro do <label>, por isso um toque nele também
+   * activa a caixa. Só alarga o que ficar abaixo de 44px.
+   */
+  .evo-checkbox__target::before {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((var(--evo-checkbox-size, 1.25rem) - 44px) / 2));
+    inset-inline: min(0px, calc((var(--evo-checkbox-size, 1.25rem) - 44px) / 2));
+  }
+
+  :host([data-evo-checked]) .evo-checkbox__box,
+  :host([data-evo-indeterminate]) .evo-checkbox__box {
+    border-color: var(--evo-checkbox-bg-checked, var(--evo-color-primary));
+    background-color: var(--evo-checkbox-bg-checked, var(--evo-color-primary));
+  }
+
+  :host([data-evo-invalid]) .evo-checkbox__box {
+    border-color: var(--evo-color-danger);
+  }
+
+  /*
+   * O tema por omissão tem `--evo-focus-ring-width: 0px` (os campos usam a borda): sem um
+   * mínimo, uma caixa focada por teclado não teria nenhum indicador (WCAG 2.4.7).
+   */
+  .evo-checkbox__input:focus-visible + .evo-checkbox__box {
+    outline: max(var(--evo-focus-ring-width), 2px) solid var(--evo-focus-ring-color);
+    outline-offset: var(--evo-focus-ring-offset);
+  }
+
+  /* As três marcas ocupam a caixa; só a do estado actual se vê. */
+  .evo-checkbox__mark {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--evo-checkbox-mark-color, var(--evo-color-on-primary));
+  }
+
+  .evo-checkbox__mark > svg {
+    inline-size: var(--evo-checkbox-mark-size, 75%);
+    block-size: var(--evo-checkbox-mark-size, 75%);
+  }
+
+  :host([data-evo-checked]) .evo-checkbox__mark--checked,
+  :host([data-evo-indeterminate]) .evo-checkbox__mark--indeterminate {
+    display: flex;
+  }
+
+  :host(:not([data-evo-checked]):not([data-evo-indeterminate])) .evo-checkbox__mark--unchecked {
+    display: flex;
+    color: var(--evo-checkbox-border-color, var(--evo-color-border-strong));
+  }
+
+  /* O espaço só existe se houver rótulo (o <ng-content> e o `label` vazios deixam-no vazio). */
+  .evo-checkbox__label {
+    line-height: var(--evo-checkbox-size, 1.25rem);
+  }
+
+  .evo-checkbox__label:not(:empty) {
+    margin-inline-start: var(--evo-checkbox-label-gap, var(--evo-space-sm));
+  }
+
+  /* Hint e erro alinham com o texto do rótulo, por baixo dele. */
+  .evo-checkbox__message {
+    margin-block-start: var(--evo-space-xs);
+    margin-inline-start: calc(
+      var(--evo-checkbox-size, 1.25rem) + var(--evo-checkbox-label-gap, var(--evo-space-sm))
+    );
+    color: var(--evo-field-hint-fg, var(--evo-color-on-surface-muted));
+    font-size: var(--evo-font-size-sm);
+  }
+
+  .evo-checkbox__message--error {
+    color: var(--evo-field-error-fg, var(--evo-color-danger));
+  }
+
+  :host([data-evo-disabled]) .evo-checkbox__control {
+    cursor: not-allowed;
+    opacity: var(--evo-checkbox-disabled-opacity, 0.5);
+  }
+
+  :host([data-evo-readonly]) .evo-checkbox__control {
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .evo-checkbox__box {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .evo-checkbox__box {
+      border-color: CanvasText;
+    }
+
+    :host([data-evo-checked]) .evo-checkbox__box,
+    :host([data-evo-indeterminate]) .evo-checkbox__box {
+      background-color: Highlight;
+    }
+
+    .evo-checkbox__mark {
+      color: HighlightText;
+    }
+  }
+}
+
+/*
+ * Tamanhos: só sm e lg. O md é o fallback dos var() acima, para que um
+ * `--evo-checkbox-size` no :root ainda alcance o tamanho por omissão.
+ */
+@layer evo.variants {
+  :host([data-evo-size='sm']) {
+    --evo-checkbox-size: 1rem;
+  }
+
+  :host([data-evo-size='sm']) .evo-checkbox__control {
+    font-size: var(--evo-font-size-sm);
+  }
+
+  :host([data-evo-size='lg']) {
+    --evo-checkbox-size: 1.5rem;
+  }
+
+  :host([data-evo-size='lg']) .evo-checkbox__control {
+    font-size: var(--evo-font-size-lg);
+  }
+}

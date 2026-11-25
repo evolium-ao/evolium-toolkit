@@ -4,39 +4,59 @@ O que está feito, o que falta, e a ordem sugerida. Actualizar sempre que uma
 fase muda de estado — este ficheiro serve para não repetir trabalho já feito
 nem esquecer o que falta.
 
+_Última actualização: 2026-11-18, sobre a versão **0.3.6** (publicada) + `EvoCheckbox`, `EvoRadio`, `EvoTooltip`, `EvoDatePicker` (com `mask` no `EvoTextField`) e `EvoToast` por publicar._
+
 ## Feito
 
-| #   | Fase                  | Entregue                                                                                   |
-| --- | --------------------- | ------------------------------------------------------------------------------------------ |
-| 0   | Fundação do workspace | 6 entry points, `ng build toolkit` compila todos                                           |
-| 1   | `/core` + `/theme`    | `EvoThemeStore`, cascata de 4 níveis, persistência (memória/localStorage/HTTP), exportador |
-| 2   | `/components`         | `EvoButton`, `EvoInput`+`EvoField`, `EvoCard`, `EvoBadge`                                  |
-| 3   | Theme Studio          | 3 painéis, pesquisa, escopo Global/Variante, imune ao próprio tema                         |
-| 4   | `/services`           | kernel de plugins, `authPlugin()`, guards, `sharedInterceptors`                            |
-| 5   | `/layouts` + `/pages` | `EvoAuthShell`/`EvoDashboardShell`/`EvoBlankShell`, páginas de auth, `evoAuthRoutes()`     |
-| 6   | Schematics            | `ng add` + geradores `page`/`layout`/`ui-component`/`resource-plugin`                      |
-| 7   | CI/CD                 | `ci.yml`, `release.yml`, `verify-dist.mjs`, `verify-install.mjs`                           |
-| 9   | Documentação          | READMEs por módulo, `docs/`, `INSTALL.md`, este `.claude/`                                 |
+| #   | Fase                  | Entregue                                                                                                                                                       |
+| --- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | Fundação do workspace | 7 entry points (`core`, `theme`, `components`, `layouts`, `pages`, `services`, `crud`), `ng build toolkit` compila todos                                       |
+| 1   | `/core` + `/theme`    | `EvoThemeStore`, cascata de 4 níveis, persistência (memória/localStorage/HTTP), exportador                                                                     |
+| 2   | `/components`         | 20 componentes — ver a lista abaixo (os 5 últimos — checkbox, radio, tooltip, date-picker, toast — ainda por publicar)                                         |
+| 3   | Theme Studio          | 3 painéis, pesquisa, escopo Global/Variante, imune ao próprio tema; categoria **Navegação** acrescentada na 0.3.6                                              |
+| 4   | `/services`           | kernel de plugins, `authPlugin()`, guards, `sharedInterceptors`                                                                                                |
+| 5   | `/layouts` + `/pages` | `EvoAuthShell`/`EvoDashboardShell`/`EvoBlankShell`, páginas de auth, `EvoNotFoundPage`, `evoAuthRoutes()`                                                      |
+| 6   | Schematics            | `ng add` + geradores `page`/`layout`/`ui-component`/`resource-plugin`                                                                                          |
+| 7   | CI/CD                 | `ci.yml`, `release.yml`, `verify-dist.mjs`, `verify-install.mjs`; skill `/publicar` com `tools/publicar.mjs`                                                   |
+| 9   | Documentação          | READMEs por módulo, `docs/`, `INSTALL.md`, este `.claude/`, índice de componentes                                                                              |
+| 10  | `/crud`               | CRUD sobre TanStack Query (peer opcional): `crudPlugin()`, `injectCrudResource/Controller/Page/Form`, hooks prontos (toasts, soft-delete, invalidate)          |
+| 11  | Migração de recursos  | Skills `/migrar-recurso` e `/criar-recurso` + registo em `projects/toolkit/RESOURCE-MIGRATE.md`; geradores `npm run new:component/layout/page/plugin`           |
+| 12  | `AGENTS.md` do pacote | Gerador `tools/generate-agents-md.mjs` (`npm run gen:agents`, corre no `build:lib`) — ver `docs/ai-context.md`                                                 |
 
-Testes: 62 na library (7 ficheiros) + 28 nos schematics (2 ficheiros) = **90**.
+**Componentes (20):** `EvoButton`, `EvoInput`, `EvoField` (form-field),
+`EvoCard`, `EvoBadge`, `EvoSwitch`, `EvoCheckbox`, `EvoRadio`
+(`evo-radio-group` + `evo-radio`), `EvoTextField` (com `mask`), `EvoSelect`,
+`EvoDatePicker`, `EvoModal` (+ `EvoModalService`), `EvoDataTable`,
+`EvoPagination`, `EvoDrawer` (+ `EvoDrawerService`), `EvoMenu`, `EvoTabs`,
+`EvoProgressBar`, `EvoTooltip`, `EvoToast` (`EvoToastService`).
 
-**Publicado:** `0.1.0` em 2026-09-23, `0.1.1` em 2026-09-24 (correcção do
-`ng add`/Theme Studio — ver `.claude/PROJECT_OVERVIEW.md`, bug #10, e
-`CHANGELOG.md`).
+Testes: **611** na library (`test:lib`, 32 ficheiros) + **40** nos schematics
+(3 ficheiros), ambos verificados em 2026-11-18. Existem também testes das
+ferramentas (`npm run test:tools`).
+
+**Publicado:** `0.1.0` (2026-09-23), `0.1.1` (2026-09-24, correcção do
+`ng add`/Theme Studio — ver `.claude/PROJECT_OVERVIEW.md`, bug #10), depois
+`0.3.2` (2026-10-16, data-table/pagination), `0.3.3` (drawer), `0.3.4` (menu +
+autocomplete no text-field), `0.3.5` (tabs) e `0.3.6` (2026-11-03, progress-bar).
+Detalhe em `CHANGELOG.md`.
 
 ## Em falta
 
 ### Fase 8 — Agentes Claude Code + MCP do GitHub
 
 Planeada, nunca implementada (foi propositadamente adiada a pedido do
-utilizador para priorizar a documentação). Envolveria:
+utilizador para priorizar a documentação). Parte do objectivo já foi coberta
+de outra forma: existem as skills `/migrar-recurso`, `/criar-recurso` e
+`/publicar` em `.claude/skills/`, e o `AGENTS.md` gerado para o pacote. O que
+continua por fazer:
 
 - `.claude/agents/*.md` especializados: `evo-component-builder`,
-  `evo-resource-plugin`, `evo-page-builder`, `evo-release`
+  `evo-resource-plugin`, `evo-page-builder`, `evo-release` — **a decidir se
+  ainda fazem falta**, dado que as skills acima cobrem o fluxo
 - `.claude/skills/evo-plugin-kernel/` com a referência do kernel
 - `.mcp.json` a apontar para o servidor MCP do GitHub
   (`github/github-mcp-server`, variante remota
-  `https://api.githubcopilot.com/mcp/`)
+  `https://api.githubcopilot.com/mcp/`) — o ficheiro não existe
 
 ### Lacunas conhecidas no `ng add`
 
@@ -46,23 +66,39 @@ Dois passos que hoje são manuais e deveriam ser automáticos:
 - A rota `provideEvoThemeStudio()` não é registada automaticamente
 
 Ambos estão documentados como passos manuais no `INSTALL.md` (passos 7 e 8) e
-avisados na consola do `ng add`. Ver `.claude/KNOWN-BUGS.md`.
+avisados na consola do `ng add`. Ver `.claude/KNOWN-BUGS.md` (que também tem o
+falso positivo do `temSimbolo()` e a limitação do GitHub Packages).
 
 ### Componentes ainda não construídos
 
-A base de UI foi desenhada para usar `@angular/cdk` (Overlay, A11y, Portal,
-Dialog) além dos componentes próprios, mas só os quatro mais simples existem.
-Em falta, por ordem provável de necessidade:
+A base de UI usa `@angular/cdk` (Overlay, A11y, Portal, Dialog, Menu, Table).
+Já existem os componentes sobre o CDK: `EvoModal`/`EvoDrawer` (`Dialog`),
+`EvoMenu` (`CdkMenu`), `EvoDataTable` (`CdkTable`), `EvoTabs` (`FocusKeyManager`),
+`EvoSelect`, `EvoTooltip`, `EvoDatePicker` e `EvoToast` (overlay). Com `EvoCheckbox`,
+`EvoRadio` e `EvoDatePicker` os formulários básicos estão completos, excepto o texto de
+várias linhas; não há nenhum componente planeado por construir. Candidatos a discutir
+com o utilizador: `EvoTextarea` (a maior lacuna dos formulários), intervalo de datas
+(`EvoDateRangePicker`, deixado de fora do date-picker), `EvoPopover`, `EvoAccordion`,
+`EvoSkeleton`, `EvoAvatar`.
 
-- `EvoSelect`, `EvoCheckbox`, `EvoRadio` — para formulários completos
-- `EvoDialog` (sobre `CdkDialog`) — o `components/README.md` já documenta o
-  padrão a seguir para usar o CDK aqui
-- `EvoTable` (sobre `CdkTable`); o `EvoMenu` (sobre `CdkMenu`) já existe
-- `EvoTabs`, `EvoTooltip`
+Por migrar (de `src/app/*-models/`, ver `projects/toolkit/RESOURCE-MIGRATE.md`):
+
+- `component-models/input-field/whapper-auth-background/` — fundo de login
+  animado, provavelmente pertence a `layouts/`
+- `service-models/Validacao.service.ts` — plugin utilitário `validation`
+  (validadores puros + mensagens configuráveis)
 
 Cada um usa `npm run new:component -- <nome>` como ponto de partida (o
 `ng g @evolium-kit/toolkit:ui-component` só resolve em projectos consumidores)
 — ver `projects/toolkit/components/README.md`.
+
+### Verificações visuais por fazer
+
+- `EvoDashboardShell` em viewport estreito (ver `.claude/KNOWN-BUGS.md`)
+- `assertRouteReachable()` contra uma rota `**` real
+- Nos componentes recentes ficou sempre registado "não exercitado": RTL,
+  leitor de ecrã real e ecrã táctil real (ver as notas por recurso em
+  `RESOURCE-MIGRATE.md`)
 
 ### Ligação a um backend real
 
@@ -73,7 +109,7 @@ mock em `src/app/`. Não existe nenhuma API real a implementar
 ## Não planeado (fora de âmbito, a menos que alguém peça)
 
 - Suporte a i18n dentro dos componentes da toolkit (as páginas já aceitam
-  `copy` por input, o que cobre a maior parte dos casos)
+  `copy` por input, e vários componentes têm `provideEvo<X>Messages()`)
 - Testes E2E (Playwright/Cypress) — o `verify-install.mjs` cobre o caminho
   mais crítico (instalação real), mas não interacção de UI ponta a ponta
 - Versão React/Vue da toolkit — é explicitamente só para Angular
@@ -82,7 +118,10 @@ mock em `src/app/`. Não existe nenhuma API real a implementar
 
 1. ~~Publicar a v0.1.0~~ — feito; ~~corrigir o registo do Theme Studio no
    `ng add`~~ — feito em 0.1.1
-2. Corrigir o passo manual restante do `ng add`: `withComponentInputBinding()`
-   ainda não é injectado sozinho (ver `.claude/KNOWN-BUGS.md`)
-3. `EvoDialog`, por ser o componente em falta mais pedido tipicamente
-4. Decidir se a Fase 8 (agentes + MCP) avança, com o utilizador
+2. ~~`EvoDialog`~~ — feito como `EvoModal`/`EvoDrawer`; ~~`EvoTabs`~~ — feito
+3. Corrigir os passos manuais/frágeis do `ng add`: `withComponentInputBinding()`
+   e o falso positivo do `temSimbolo()` (ver `.claude/KNOWN-BUGS.md`)
+4. ~~`EvoCheckbox`, `EvoRadio`, `EvoTooltip`, `EvoToast`~~ — feito (por publicar: `/publicar`);
+   confirmar o anel de foco do `EvoSwitch` e do `EvoButton` (ver `.claude/KNOWN-BUGS.md`)
+5. Migrar `Validacao.service.ts` e decidir o destino do `whapper-auth-background`
+6. Decidir se a Fase 8 (agentes + MCP) ainda avança, com o utilizador

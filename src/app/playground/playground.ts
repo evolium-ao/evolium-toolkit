@@ -4,17 +4,22 @@ import { EvoButton } from '@evolium-kit/toolkit/components';
 import { EvoThemeStore } from '@evolium-kit/toolkit/theme';
 import { BadgeDemo } from './badge/badge-demo';
 import { ButtonDemo } from './button/button-demo';
+import { CheckboxDemo } from './checkbox/checkbox-demo';
 import { DataTableDemo } from './data-table/data-table-demo';
+import { DatePickerDemo } from './date-picker/date-picker-demo';
 import { DrawerDemo } from './drawer/drawer-demo';
 import { FieldDemo } from './field/field-demo';
 import { MenuDemo } from './menu/menu-demo';
 import { ModalDemo } from './modal/modal-demo';
 import { ProgressBarDemo } from './progress-bar/progress-bar-demo';
+import { RadioDemo } from './radio/radio-demo';
 import { SelectDemo } from './select/select-demo';
 import { ServicesDemo } from './services/services-demo';
 import { TabsDemo } from './tabs/tabs-demo';
 import { TextFieldDemo } from './text-field/text-field-demo';
 import { ThemeDemo } from './theme/theme-demo';
+import { ToastDemo } from './toast/toast-demo';
+import { TooltipDemo } from './tooltip/tooltip-demo';
 
 /**
  * Playground da toolkit — só orquestra.
@@ -37,12 +42,17 @@ import { ThemeDemo } from './theme/theme-demo';
     BadgeDemo,
     FieldDemo,
     TextFieldDemo,
+    CheckboxDemo,
+    RadioDemo,
     SelectDemo,
+    DatePickerDemo,
     ModalDemo,
     DrawerDemo,
     MenuDemo,
     TabsDemo,
     ProgressBarDemo,
+    TooltipDemo,
+    ToastDemo,
     DataTableDemo,
     ServicesDemo,
   ],

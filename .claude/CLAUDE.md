@@ -72,3 +72,38 @@ Se mexeste em providers, `exports`, no `ng add`, ou em qualquer coisa de
 
 Uma alteração só está terminada depois de exercitada no playground (`src/`),
 não só nos testes unitários.
+
+## Documentação sempre actualizada
+
+A documentação é parte da alteração, não um passo posterior: **uma alteração
+não está terminada enquanto os ficheiros de documentação afectados não
+reflectirem o novo estado**. Actualiza-os no mesmo trabalho (e, se houver
+commits, no mesmo commit ou num commit `docs(...)` imediato) — nunca "depois".
+
+| Se a alteração...                                                         | Actualiza                                                                                  |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| acrescenta/remove um componente, layout, página, entry point ou plugin    | `.claude/PROJECT_OVERVIEW.md` (mapa, listas, contagens) e `.claude/ROADMAP.md` (feito/em falta, testes) |
+| conclui, adia ou acrescenta uma fase ou item planeado                     | `.claude/ROADMAP.md` (incluindo "Ordem sugerida" e a data da última actualização)          |
+| corrige um bug listado, ou descobre um novo bug por corrigir              | `.claude/KNOWN-BUGS.md` (remover o corrigido) + `.claude/PROJECT_OVERVIEW.md`, "Bugs já resolvidos" (acrescentar com causa e correcção) |
+| fica bloqueada por informação que só o humano tem                         | `.claude/MISSING-INFO.md`                                                                  |
+| migra ou cria um recurso (`/migrar-recurso`, `/criar-recurso`)            | `projects/toolkit/RESOURCE-MIGRATE.md`, o `README.md` do recurso e o índice de componentes |
+| muda comportamento, API pública ou tokens                                 | o `README.md` do entry point/recurso, `docs/*` relevante e `CHANGELOG.md` (`[Não publicado]`) |
+| muda o `ng add`, os schematics, `exports` ou o processo de instalação      | `INSTALL.md` e, se for um passo manual, `.claude/KNOWN-BUGS.md`                            |
+| muda `tools/`, scripts do `package.json`, CI ou o processo de release      | `docs/contributing.md`, `.claude/PROJECT_OVERVIEW.md` (tabela de `tools/`) e a skill `/publicar` |
+| acrescenta ou remove regras, ficheiros de documentação ou skills          | este ficheiro (`.claude/CLAUDE.md`), incluindo a tabela "Onde ler, por tarefa"             |
+
+Regras:
+
+- **Números e listas têm de bater com a realidade**: contagem de testes
+  (`test:lib`, `test:schematics`), lista de componentes, número de entry
+  points, versão actual. Se mudaste algum, corrige-o em todos os ficheiros
+  onde aparece (procura antes de assumir que é só num).
+- **Ao publicar** (`/publicar`), confirma que `.claude/ROADMAP.md` e
+  `.claude/PROJECT_OVERVIEW.md` referem a versão que vai sair, e que o
+  `CHANGELOG.md` tem a secção da versão.
+- **Marca a data** em `.claude/ROADMAP.md` ("Última actualização") sempre que
+  o mexeres.
+- **Não dupliques**: se a explicação já vive num documento, aponta para ele em
+  vez de copiar. Este ficheiro continua a ser só um roteador.
+- Se não tens a certeza de que um documento é afectado, **lê-o** antes de
+  concluir que não é.

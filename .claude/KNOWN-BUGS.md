@@ -160,6 +160,31 @@ ferramentas de DevTools em modo responsivo) e confirmar visualmente.
 
 ---
 
+## 🔴 `EvoSwitch` (e outros) sem anel de foco visível no tema por omissão
+
+**Onde:** `projects/toolkit/components/src/lib/switch/switch.css` (e qualquer
+componente com `outline: var(--evo-focus-ring-width) solid …`).
+
+**Descoberto** em 2026-11-18, ao construir o `EvoCheckbox`: o tema por omissão
+(`styles/evolium-theme.css`) tem `--evo-focus-ring-width: 0px` — os campos de
+texto usam a borda/anel próprios —, por isso uma regra que use só esse token dá
+`outline: 0px solid …`. O `EvoCheckbox`/`EvoRadio` resolveram-no com
+`max(var(--evo-focus-ring-width), 2px)`.
+
+**Confirmado também no `EvoButton`** (2026-11-18, ao construir o `EvoToast`):
+medido no Chrome, o × do toast (um `EvoButton`) com foco tem
+`outline: 0px solid`; e o CSS de `button.css:41` e de `.evo-input:focus-visible`
+(`evolium-components.css`) usa o mesmo `var(--evo-focus-ring-width)` a seco.
+**Não medido** no `EvoSwitch` e nos restantes, mas pelo CSS têm o mesmo
+problema, ou seja, nenhum indicador de foco por teclado com o tema por omissão
+(WCAG 2.4.7). O `EvoToast` herda o defeito pelos seus botões.
+
+**Para corrigir:** confirmar no browser, por componente (Tab até ao elemento e
+medir `outline-width`), e aplicar o mesmo mínimo — ou decidir se o tema deve
+passar a ter um `--evo-focus-ring-width` não nulo.
+
+---
+
 ## 🔴 Inconsistência de nomes entre workspace, projecto Angular e repositório
 
 **Onde:** `package.json` (raiz), `angular.json`

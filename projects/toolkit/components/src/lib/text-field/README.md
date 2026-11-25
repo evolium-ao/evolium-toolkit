@@ -59,6 +59,7 @@ import { EvoTextField } from '@evolium-kit/toolkit/components';
 | `autocomplete`  | `string`                                                                                                              | `''`     | `input()` | Passado ao controlo nativo. Usar sempre em login/registo (`email`, `current-password`, …).                                            |
 | `inputmode`     | `string`                                                                                                              | `''`     | `input()` | Teclado em mobile (`numeric`, `tel`, `email`, …).                                                                                     |
 | `maxlength`     | `number`                                                                                                              | —        | `input()` | Limite nativo. Com `formControlName`, o Angular junta também o validador `maxlength`.                                                 |
+| `mask`          | `string`                                                                                                              | `''`     | `input()` | Máscara de entrada (`00/00/0000`). Ver "Máscara" abaixo.                                                                              |
 | `rows`          | `number`                                                                                                              | `4`      | `input()` | Linhas do `textarea`; com `autoResize`, a altura mínima.                                                                              |
 | `autoResize`    | `boolean`                                                                                                             | `false`  | `input()` | `textarea` cresce com o conteúdo (`field-sizing: content`; noutros browsers fica fixo).                                               |
 | `showCount`     | `boolean`                                                                                                             | `false`  | `input()` | Contador de caracteres (`12 / 80` com `maxlength`).                                                                                   |
@@ -222,6 +223,41 @@ chave sem mensagem mostra `fallbackError` ("Valor inválido.").
 
 Ícones decorativos levam `aria-hidden="true"`. Com `type="number"`, o
 formulário recebe um `number` (ou `null` se vazio), como no accessor nativo.
+
+### Máscara (`mask`)
+
+```html
+<evo-text-field
+  formControlName="nascimento"
+  label="Data"
+  mask="00/00/0000"
+  placeholder="dd/mm/aaaa"
+/>
+<evo-text-field formControlName="telefone" label="Telefone" type="tel" mask="(000) 000 000" />
+```
+
+Força o formato do texto a cada tecla. O padrão usa: `0` um dígito, `A` uma letra,
+`*` uma letra ou dígito, `\x` o carácter `x` literal (ex.: `\0`), e qualquer outro
+carácter é um literal.
+
+- **Os literais inserem-se ao escrever o carácter seguinte**: "20" fica "20", e
+  "201" fica "20/1". Escrever o separador no sítio certo também se aceita. Assim o
+  Backspace não luta contra um separador que o campo voltasse a pôr; e um
+  Backspace/Delete que só tira um separador apaga o dígito vizinho.
+- Um carácter que o padrão não aceita **nem chega a aparecer**; o texto que se cola
+  (`20 11 2026`) aproveita os dígitos, pela ordem em que vêm, sem interpretar
+  o formato de origem.
+- O **`value` (e o que o formulário recebe) é o texto já com a máscara**
+  (`'20/11/2026'`). Não há uma versão "sem máscara". Um valor escrito de fora
+  (`writeValue`, `reset()`) também se mostra com a máscara (idempotente).
+- Se não se definirem, o `maxlength` sai do tamanho da máscara e o `inputmode`
+  é `numeric` quando ela só tem dígitos.
+- Só em `type="text"`, `"tel"` e `"search"`. Nos outros (`number`, `password`,
+  `autoComplete`, `textarea`) é ignorada.
+- A função pura `applyMask(raw, mask, caret)` (e `evoMaskLength`, `evoMaskIsNumeric`,
+  `evoMaskDeleteStep`) também se exporta, para a testar sem DOM ou usar noutro sítio.
+
+O `EvoDatePicker` usa-a para forçar `dd/MM/yyyy`.
 
 ### Textarea
 
