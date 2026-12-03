@@ -5,6 +5,19 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+### Alterado
+
+- **Publicação no npm público, sem token para instalar.** A `@evolium-kit/toolkit` deixa o
+  GitHub Packages e passa para o `registry.npmjs.org`, com `access: public` e provenance.
+  Basta `ng add @evolium-kit/toolkit`; deixam de ser precisos conta na organização, PAT e
+  `.npmrc`. **Quem vinha do GitHub Packages** tem de apagar
+  `@evolium-kit:registry=https://npm.pkg.github.com` do `.npmrc` do projecto e regenerar o
+  lockfile (ver `INSTALL.md`, passo 3). Com metadados completos no registry, o `ng add`
+  deve voltar a correr o schematic directamente, sem o contorno `ng generate …:ng-add`.
+- **Licença: `UNLICENSED` → Apache-2.0.** O texto vai no pacote (`LICENSE`).
+- `repository.url` passa a `evolium-ao/evolium-toolkit` (o repositório mudou de dono);
+  `homepage` e `bugs` acrescentados.
+
 ### Adicionado
 
 - **`EvoToast`** (`EvoToastService` + `<evo-toast>`), em `@evolium-kit/toolkit/components`:

@@ -4,7 +4,7 @@ O que está feito, o que falta, e a ordem sugerida. Actualizar sempre que uma
 fase muda de estado — este ficheiro serve para não repetir trabalho já feito
 nem esquecer o que falta.
 
-_Última actualização: 2026-11-18, sobre a versão **0.3.6** (publicada) + `EvoCheckbox`, `EvoRadio`, `EvoTooltip`, `EvoDatePicker` (com `mask` no `EvoTextField`) e `EvoToast` por publicar._
+_Última actualização: 2026-12-03, sobre a versão **0.3.6** (publicada no GitHub Packages) + `EvoCheckbox`, `EvoRadio`, `EvoTooltip`, `EvoDatePicker` (com `mask` no `EvoTextField`) e `EvoToast` por publicar. A próxima versão é a primeira no **npm público** (Apache-2.0, sem token para instalar)._
 
 ## Feito
 
@@ -38,7 +38,22 @@ ferramentas (`npm run test:tools`).
 `ng add`/Theme Studio — ver `.claude/PROJECT_OVERVIEW.md`, bug #10), depois
 `0.3.2` (2026-10-16, data-table/pagination), `0.3.3` (drawer), `0.3.4` (menu +
 autocomplete no text-field), `0.3.5` (tabs) e `0.3.6` (2026-11-03, progress-bar).
-Detalhe em `CHANGELOG.md`.
+Detalhe em `CHANGELOG.md`. Todas estas versões estão no GitHub Packages, com token.
+
+## Em curso: passagem para o npm público (decidida em 2026-12-03)
+
+Objectivo: qualquer pessoa instala `@evolium-kit/toolkit` sem token nem `.npmrc`.
+
+- [x] Organização `evolium-kit` no npmjs.com; secret `NPM_TOKEN` no environment `release`
+- [x] Licença Apache-2.0 (`LICENSE` na raiz e no pacote)
+- [x] `publishConfig` → `registry.npmjs.org` + `access: public`; `repository.url` → `evolium-ao/evolium-toolkit`
+- [x] `release.yml` publica no npm com `--provenance`; `verify-dist.mjs` confirma registry, acesso, repositório e `LICENSE`
+- [x] `INSTALL.md` sem token, com o guia de migração para quem vinha do GitHub Packages
+- [ ] Primeiro release no npm (`/publicar`), com `dryRun` antes
+- [ ] Validar `ng add` sem token numa máquina limpa e fechar o bug 🟢 do `KNOWN-BUGS.md`
+- [ ] Migrar os projectos consumidores (apagar `@evolium-kit:registry` do `.npmrc`, regenerar o lockfile)
+- [ ] **Até 2026-12-10** (o `NPM_TOKEN` expira): trocar o token por Trusted Publishing (OIDC). O workflow já está pronto (npm 11.5.1+, `id-token: write`); falta configurar no npmjs.com e apagar o token. Ver `docs/contributing.md`
+- [ ] Depois de 1 ou 2 releases, marcar como deprecated ou apagar as versões do GitHub Packages
 
 ## Em falta
 
@@ -67,7 +82,8 @@ Dois passos que hoje são manuais e deveriam ser automáticos:
 
 Ambos estão documentados como passos manuais no `INSTALL.md` (passos 7 e 8) e
 avisados na consola do `ng add`. Ver `.claude/KNOWN-BUGS.md` (que também tem o
-falso positivo do `temSimbolo()` e a limitação do GitHub Packages).
+falso positivo do `temSimbolo()` e a limitação do GitHub Packages, que se
+resolve com a passagem para o npm público).
 
 ### Componentes ainda não construídos
 

@@ -13,7 +13,15 @@ correcção definitiva em falta) · 🟢 correcção pronta, a aguardar validaç
 
 ---
 
-## 🟡 `ng add` falha com "does not provide any `ng add` actions" — limitação do GitHub Packages, não da toolkit
+## 🟢 `ng add` falha com "does not provide any `ng add` actions" — limitação do GitHub Packages, não da toolkit
+
+> **Correcção pronta, a aguardar validação (2026-12-03):** a publicação passou
+> para o npm público (`registry.npmjs.org`), que devolve os metadados
+> completos, incluindo `schematics`. Só fica resolvido depois de um
+> `ng add @evolium-kit/toolkit` **sem token e sem `.npmrc`**, contra a
+> primeira versão publicada no npm, correr o schematic directamente. Nesse
+> momento, retirar daqui e acrescentar a "Bugs já resolvidos" no
+> `PROJECT_OVERVIEW.md`. O texto abaixo é o diagnóstico original.
 
 **Confirmado em produção** em 2026-09-24, reportado por um consumidor real a
 instalar `@evolium-kit/toolkit@0.1.0`.
@@ -58,8 +66,8 @@ de registry npm. As opções, nenhuma perfeita:
   preserve nos metadados abreviados e que possa servir de sinal alternativo
   (não confirmado que exista);
 - migrar a publicação para um registry com metadados completos (Verdaccio
-  próprio, Artifactory, ou o npm público) — mudança maior, fora de âmbito
-  sem decisão de negócio.
+  próprio, Artifactory, ou o npm público) — **escolhida em 2026-12-03: npm
+  público** (ver o aviso no topo desta entrada).
 
 ---
 

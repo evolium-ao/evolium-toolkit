@@ -21,7 +21,13 @@ terminada.
 
 ## Instalar num projecto
 
-Guia completo, do token do GitHub ao primeiro componente a funcionar:
+Publicada no npm público, por isso não precisa de token nem de `.npmrc`:
+
+```bash
+ng add @evolium-kit/toolkit
+```
+
+Guia completo, até ao primeiro componente a funcionar:
 
 **➡️ [`INSTALL.md`](INSTALL.md)**
 
@@ -76,3 +82,8 @@ src/                 playground — nunca publicado, sempre exercitado
 docs/                documentação conceptual
 tools/               verificação do artefacto e da instalação
 ```
+
+## Licença
+
+[Apache-2.0](LICENSE). O código pode ser usado e modificado livremente; a
+licença não dá direito ao nome nem à marca "Evolium".

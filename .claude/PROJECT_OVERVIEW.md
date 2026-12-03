@@ -7,6 +7,10 @@ mapa; esse é a justificação.
 _Estado em 2026-11-18: versão publicada **0.3.6**, com `EvoCheckbox`, `EvoRadio`,
 `EvoTooltip`, `EvoDatePicker` (+ `mask` no `EvoTextField`) e `EvoToast` já no repositório, por publicar. Para o que falta, ver `ROADMAP.md`._
 
+_Publicação (desde 2026-12-03): **npm público**, scope `@evolium-kit`, licença Apache-2.0,
+sem token para instalar. O repositório GitHub é `evolium-ao/evolium-toolkit`. Até à 0.3.6
+publicava-se no GitHub Packages._
+
 ## O pacote: um workspace, sete entry points
 
 ```
@@ -184,7 +188,7 @@ Credenciais do mock: `ana@evolium.ao` / `1234`. Rotas: `/`, `/auth/login`,
 | `new.mjs`                         | `npm run new:component/layout/page/plugin` — gera o esqueleto de um recurso novo (o `ng g …:ui-component` só resolve em projectos consumidores)                                                    |
 | `generate-agents-md.mjs` + `agents-md-lib.mjs` | gera o `AGENTS.md` do pacote (`npm run gen:agents`, corre dentro do `build:lib`) — ver `docs/ai-context.md`                                                                            |
 | `publicar.mjs` + `publicar-lib.mjs` | pipeline local da skill `/publicar` (valida, versão, commit `chore(release)`, tag); a publicação em si é só pelo GitHub Actions                                                                   |
-| `verify-dist.mjs`                 | confirma que o artefacto tem os 7 entry points, as 3 folhas de estilo, os `exports` e os schematics — corre no CI a cada PR                                                                         |
+| `verify-dist.mjs`                 | confirma que o artefacto tem os 7 entry points, as 3 folhas de estilo, os `exports`, os schematics, o `LICENSE` e o `publishConfig` do npm público (`access: public`, `repository.url` certo para a provenance) — corre no CI a cada PR |
 | `verify-install.mjs`              | `npm pack` → `ng new` num tmp dir → `npm install` do tarball → `ng add` → `ng build`. O único teste que exercita a instalação real                                                                  |
 
 ## Bugs já resolvidos (contexto, não acção)

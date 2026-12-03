@@ -55,9 +55,31 @@ if (pkg.name !== '@evolium-kit/toolkit') {
   problemas.push(`nome do pacote inesperado: ${pkg.name}`);
 }
 
-if (pkg.publishConfig?.registry !== 'https://npm.pkg.github.com') {
-  problemas.push('publishConfig.registry não aponta para o GitHub Packages');
+/*
+ * Publicado no npm público, para se instalar sem token. Um `access` que não
+ * seja `public` faz o `npm publish` de um pacote com scope falhar (402).
+ */
+if (pkg.publishConfig?.registry !== 'https://registry.npmjs.org') {
+  problemas.push('publishConfig.registry não aponta para o npm público (registry.npmjs.org)');
 }
+
+if (pkg.publishConfig?.access !== 'public') {
+  problemas.push('publishConfig.access não é "public" — o pacote não ficaria instalável sem token');
+}
+
+/*
+ * A provenance do npm compara o `repository.url` com o repositório onde o
+ * workflow corre; se não coincidirem, o publish falha com 422.
+ */
+if (pkg.repository?.url !== 'git+https://github.com/evolium-ao/evolium-toolkit.git') {
+  problemas.push(`repository.url inesperado (${pkg.repository?.url}) — a provenance falharia`);
+}
+
+// A Apache-2.0 exige que o texto da licença acompanhe o código distribuído.
+if (pkg.license !== 'Apache-2.0') {
+  problemas.push(`licença inesperada: ${pkg.license}`);
+}
+await exigir('LICENSE', 'a Apache-2.0 exige o texto da licença no pacote');
 
 if (pkg.schematics !== './schematics/collection.json') {
   problemas.push('campo "schematics" em falta — o `ng add` não seria encontrado');

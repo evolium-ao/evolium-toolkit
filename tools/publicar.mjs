@@ -350,7 +350,7 @@ async function acompanhar(versao) {
   const tag = `v${versao}`;
   if (!correr('gh', ['--version'], { capturar: true, permitirFalha: true }).ok) {
     console.log(
-      '  "gh" não está instalado: acompanha em https://github.com/evolium-kit/evolium-toolkit/actions',
+      '  "gh" não está instalado: acompanha em https://github.com/evolium-ao/evolium-toolkit/actions',
     );
     return;
   }
@@ -392,7 +392,7 @@ async function acompanhar(versao) {
         `ver "gh run view ${id} --log-failed".`,
     );
   }
-  console.log(verde(`✔ @evolium-kit/toolkit@${versao} publicado no GitHub Packages.`));
+  console.log(verde(`✔ @evolium-kit/toolkit@${versao} publicado no npm (https://www.npmjs.com/package/@evolium-kit/toolkit).`));
   console.log(`\nNo projecto consumidor: npm install @evolium-kit/toolkit@${versao}`);
 }
 

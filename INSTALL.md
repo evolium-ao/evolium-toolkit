@@ -3,17 +3,18 @@
 Guia completo, do zero até teres a toolkit a funcionar. Lê-o pela ordem — cada
 passo assume que o anterior está feito.
 
-Se já instalaste a toolkit antes e só precisas de recuperar o token, salta
-para [Obter o token no GitHub](#obter-o-token-no-github).
+A toolkit está publicada no **npm público**: não precisas de conta na
+organização, de token nem de `.npmrc`. Se já a usavas pelo GitHub Packages,
+começa pelo [passo 3](#3-já-instalavas-pelo-github-packages-limpa-a-configuração-antiga).
 
 ---
 
 ## Índice
 
 1. [Pré-requisitos](#1-pré-requisitos)
-2. [Obter o token no GitHub](#obter-o-token-no-github)
-3. [Configurar o npm na tua máquina](#3-configurar-o-npm-na-tua-máquina)
-4. [Dizer ao projecto onde procurar o pacote](#4-dizer-ao-projecto-onde-procurar-o-pacote)
+2. [Sem token, sem `.npmrc`](#2-sem-token-sem-npmrc)
+3. [Já instalavas pelo GitHub Packages? Limpa a configuração antiga](#3-já-instalavas-pelo-github-packages-limpa-a-configuração-antiga)
+4. [CI do teu projecto](#4-ci-do-teu-projecto)
 5. [Instalar e configurar](#5-instalar-e-configurar)
 6. [Rever o `styles.css`](#6-rever-o-stylescss)
 7. [`withComponentInputBinding()` — passo manual](#7-withcomponentinputbinding--passo-manual)
@@ -26,11 +27,10 @@ para [Obter o token no GitHub](#obter-o-token-no-github).
 
 ## 1. Pré-requisitos
 
-| Requisito    | Versão                                 |
-| ------------ | -------------------------------------- |
-| Node.js      | 20.19+, 22.12+ ou 24+                  |
-| Angular      | 21.2+                                  |
-| Conta GitHub | com acesso à organização `evolium-kit` |
+| Requisito | Versão                |
+| --------- | --------------------- |
+| Node.js   | 20.19+, 22.12+ ou 24+ |
+| Angular   | 21.2+                 |
 
 Confirma a tua versão do Node antes de continuares:
 
@@ -43,206 +43,78 @@ instala-se sobre uma aplicação Angular já criada, não substitui o `ng new`.
 
 ---
 
-## 2. Obter o token no GitHub
+## 2. Sem token, sem `.npmrc`
 
-A `@evolium-kit/toolkit` é publicada no **GitHub Packages**, não no npm
-público. Para instalar precisas de um **Personal Access Token (PAT)** — é a
-tua credencial pessoal para o npm conseguir autenticar-se junto do GitHub.
+A `@evolium-kit/toolkit` está no registry público do npm
+([npmjs.com/package/@evolium-kit/toolkit](https://www.npmjs.com/package/@evolium-kit/toolkit)).
+Qualquer pessoa a instala, como qualquer outro pacote. **Não** precisas de:
 
-> **Se és novo na equipa:** pede a alguém que já tenha acesso para confirmar
-> que a tua conta GitHub está na organização `evolium-kit` antes de começares.
-> Sem isso, o token que crias não vai servir para nada.
+- conta na organização do GitHub;
+- Personal Access Token;
+- `.npmrc` na máquina ou no projecto.
 
-### 2.1 Criar o token
-
-1. Abre **[github.com](https://github.com)** e inicia sessão com a tua conta.
-2. Clica no teu avatar, no canto superior direito, e escolhe **Settings**.
-3. No menu da esquerda, desce até ao fim e abre **Developer settings**.
-4. Vai a **Personal access tokens** → **Tokens (classic)**.
-
-   > **Tem de ser "classic".** Os tokens _fine-grained_ (a opção acima) ainda
-   > não funcionam de forma fiável com o registry npm do GitHub Packages. Se
-   > escolheres o tipo errado, a instalação falha com `401 Unauthorized` e não
-   > é óbvio porquê.
-
-5. Clica em **Generate new token** → **Generate new token (classic)**.
-6. Pode ser-te pedido para confirmares a password ou um código 2FA.
-7. Preenche o formulário:
-
-   | Campo             | O que pôr                                                                                        |
-   | ----------------- | ------------------------------------------------------------------------------------------------ |
-   | **Note**          | algo que te lembre o motivo, ex.: `npm — evolium-kit packages`                                   |
-   | **Expiration**    | 90 dias. Evita "No expiration" — um token que nunca expira é um risco de segurança desnecessário |
-   | **Select scopes** | ver tabela abaixo                                                                                |
-
-8. Marca **apenas** estes scopes:
-
-   | Scope              | Quando marcar                                                |
-   | ------------------ | ------------------------------------------------------------ |
-   | ☑ `read:packages`  | **sempre** — é o que permite instalar pacotes                |
-   | ☑ `repo`           | só se o repositório `evolium-toolkit` for **privado**        |
-   | ☐ `write:packages` | **nunca precisas** — quem publica é o GitHub Actions, não tu |
-
-   Não marques mais nada. Um token com menos scopes do que precisa dá erro
-   óbvio; um token com scopes a mais é um risco que não traz benefício nenhum.
-
-9. Desce até ao fim e clica **Generate token**.
-
-### 2.2 Copiar o token — só tens esta oportunidade
-
-O GitHub mostra o token **uma única vez**, numa caixa verde a começar por
-`ghp_`. Copia-o imediatamente para um local seguro (o passo seguinte já o usa).
-
-> Se saíres desta página sem copiar, não há forma de o recuperar — tens de
-> gerar um token novo e apagar o antigo.
-
-**Nunca faças isto com o token:**
-
-- ❌ colar num ficheiro do repositório (`.npmrc`, `.env` committado, um
-  commit, um comentário de código)
-- ❌ colar num chat, num Slack, num email
-- ❌ guardar num ficheiro de texto sem encriptação no ambiente de trabalho
-
-Um token exposto tem de ser **revogado imediatamente** em
-Settings → Developer settings → Personal access tokens, mesmo que tenhas a
-certeza de que ninguém o viu.
-
-### 2.3 Autorizar a organização (SSO)
-
-Se a organização `evolium-kit` usar SSO (Single Sign-On), aparece um botão
-**Configure SSO** ao lado do token recém-criado, na lista de tokens. Clica
-nele, escolhe `evolium-kit` e autoriza. Sem este passo, o token está criado
-mas o GitHub recusa-o sempre que tentares aceder a algo da organização — o
-erro típico é `403 Forbidden`, não `401`.
-
-Se o botão não aparecer, a organização não usa SSO e podes ignorar este passo.
+Licença: [Apache-2.0](projects/toolkit/LICENSE). Podes usar o código, mas
+não o nome nem a marca "Evolium".
 
 ---
 
-## 3. Configurar o npm na tua máquina
+## 3. Já instalavas pelo GitHub Packages? Limpa a configuração antiga
 
-Este passo faz-se **uma vez por máquina**, não por projecto.
+Até à 0.3.6, a toolkit era publicada no GitHub Packages. Se o teu projecto
+ou a tua máquina ainda têm essa configuração, o npm **continua a ir buscar o
+pacote ao GitHub** e a pedir token, mesmo com o pacote já no npm público.
 
-### 3.1 Guardar o token numa variável de ambiente
+1. **No `.npmrc` do projecto e no `~/.npmrc` da tua máquina**, apaga a
+   linha abaixo onde quer que esteja. Se o `.npmrc` do projecto ficar vazio,
+   apaga-o também.
 
-Guarda o token na variável `GITHUB_PACKAGES_TOKEN` — nunca em `GITHUB_TOKEN`
-(explico porquê mais abaixo).
+   ```ini
+   @evolium-kit:registry=https://npm.pkg.github.com
+   ```
 
-**Windows — PowerShell** (o token não aparece no ecrã nem fica no histórico):
+2. **Actualiza a toolkit e regenera o lockfile.** No `package-lock.json`, os
+   `resolved` antigos apontam para `npm.pkg.github.com`:
 
-```powershell
-$t = Read-Host 'Cola o token' -AsSecureString
-[Environment]::SetEnvironmentVariable('GITHUB_PACKAGES_TOKEN', [System.Net.NetworkCredential]::new('', $t).Password, 'User')
-```
+   ```bash
+   npm install @evolium-kit/toolkit@latest
+   ```
 
-Cola o token quando o terminal pedir e carrega Enter.
+   Confirma que não sobrou nada: `npm.pkg.github.com` não pode aparecer em
+   `package-lock.json`.
 
-**macOS / Linux — bash ou zsh:**
-
-```bash
-read -rs GITHUB_PACKAGES_TOKEN
-echo "export GITHUB_PACKAGES_TOKEN=$GITHUB_PACKAGES_TOKEN" >> ~/.bashrc   # ou ~/.zshrc
-unset GITHUB_PACKAGES_TOKEN
-```
-
-Cola o token quando o terminal pedir (não aparece no ecrã) e carrega Enter.
-
-> **Porquê `GITHUB_PACKAGES_TOKEN` e não `GITHUB_TOKEN`?** O GitHub CLI (`gh`)
-> e muitas ferramentas de CI lêem `GITHUB_TOKEN` automaticamente. Se puseres o
-> teu PAT de `read:packages` nessa variável, essas ferramentas passam a
-> tentar usá-lo para tudo — incluindo operações que ele não tem permissão
-> para fazer — e os comandos falham de forma confusa.
-
-### 3.2 Dizer ao npm para usar essa variável
-
-Abre (ou cria) o `.npmrc` da tua conta de utilizador:
-
-- Windows: `C:\Users\<o-teu-utilizador>\.npmrc`
-- macOS/Linux: `~/.npmrc`
-
-**Nunca o projecto** — é sempre este ficheiro pessoal, fora de qualquer
-repositório. Acrescenta a linha:
-
-```ini
-//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
-```
-
-Podes fazer isto de uma vez pelo terminal:
-
-```powershell
-# PowerShell
-Add-Content -Path "$HOME\.npmrc" -Value '//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}'
-```
-
-```bash
-# bash/zsh
-echo '//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}' >> ~/.npmrc
-```
-
-As **aspas simples** são importantes: é o npm que tem de ler
-`${GITHUB_PACKAGES_TOKEN}` quando precisar dele, e não a tua shell a expandir
-o valor agora. Desta forma, o ficheiro guarda só o _nome_ da variável — nunca
-o token em si — mesmo que alguém abra este ficheiro.
-
-### 3.3 Reiniciar o terminal
-
-Fecha **todos** os terminais e editores abertos (incluindo o VS Code) e
-volta a abri-los. As variáveis de ambiente só são lidas quando o processo
-arranca — sem isto, o passo seguinte falha com um erro confuso.
-
-### 3.4 Confirmar que a autenticação funciona
-
-```bash
-npm whoami --registry=https://npm.pkg.github.com
-```
-
-Tem de devolver o teu nome de utilizador do GitHub. Se não devolver, ver
-[Resolução de problemas](#11-resolução-de-problemas) antes de continuares —
-nenhum passo seguinte funciona sem isto.
+3. **Na tua máquina** (opcional, mas recomendado), apaga do `~/.npmrc` a
+   linha `//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}` e a
+   variável de ambiente `GITHUB_PACKAGES_TOKEN`. Revoga também o PAT em
+   GitHub → Settings → Developer settings → Personal access tokens.
 
 ---
 
-## 4. Dizer ao projecto onde procurar o pacote
+## 4. CI do teu projecto
 
-Este passo é **por projecto** (ao contrário do anterior, que é por máquina).
-
-Na raiz do teu projecto Angular, cria um ficheiro `.npmrc`:
-
-```ini
-@evolium-kit:registry=https://npm.pkg.github.com
-always-auth=true
-```
-
-Este ficheiro **não tem nenhum token** — só diz ao npm que qualquer pacote do
-scope `@evolium-kit` vem do GitHub Packages, e não do registry público. Por
-isso é seguro fazer commit dele; a equipa toda o partilha.
+Também não precisa de nada. Um `npm ci` normal instala a toolkit. Se o
+workflow tinha `registry-url: https://npm.pkg.github.com`, `scope:
+'@evolium-kit'` ou `NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}` só por
+causa dela, retira essas linhas e apaga o secret.
 
 ---
 
 ## 5. Instalar e configurar
-
-Com os passos 2 a 4 feitos, instala:
 
 ```bash
 ng add @evolium-kit/toolkit
 ```
 
 > **Se aparecer o aviso "The package does not provide any `ng add`
-> actions"**, o pacote instalou-se na mesma — só o passo seguinte falhou.
-> Corre imediatamente:
+> actions"**, o pacote instalou-se na mesma; só o passo seguinte falhou.
+> Corre:
 >
 > ```bash
 > ng generate @evolium-kit/toolkit:ng-add
 > ```
 >
-> **Porquê isto acontece:** o `ng add` consulta os metadados do pacote no
-> registry _antes_ de instalar, para decidir se avança. O GitHub Packages
-> devolve aqui uma versão abreviada desses metadados, sem campos
-> personalizados como `schematics` — por isso o Angular CLI conclui (por
-> engano) que o pacote não tem nada para configurar. É uma limitação do
-> GitHub Packages como registry, não um problema do pacote: o
-> `ng generate` lê o `package.json` já instalado em disco, onde o campo
-> `schematics` está correcto, e funciona sempre.
+> Isto acontecia com o GitHub Packages, que devolvia metadados abreviados
+> sem o campo `schematics`. Com o npm público não deve acontecer. Se
+> aparecer, confirma que fizeste o [passo 3](#3-já-instalavas-pelo-github-packages-limpa-a-configuração-antiga).
 
 O schematic faz-te perguntas para configurar a tua aplicação.
 
@@ -434,15 +306,15 @@ plugin de serviço funciona por dentro.
 
 | Sintoma                                                          | Causa provável                                                              | Como resolver                                                                                  |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm whoami` dá `401 Unauthorized`                               | token errado, expirado, ou o terminal não foi reiniciado                    | gera um token novo (passo 2) e confirma que reiniciaste **todos** os terminais                 |
-| `npm whoami` dá `403 Forbidden`                                  | falta autorizar o SSO da organização                                        | passo [2.3](#23-autorizar-a-organização-sso)                                                   |
-| `npm install` dá `404 Not Found` para `@evolium-kit/toolkit`     | o `.npmrc` do projecto não existe ou está mal escrito                       | confere o passo 4 — o scope tem de ser exactamente `@evolium-kit:registry=…`                   |
-| `npm install` dá `ENEEDAUTH`                                     | a linha no `~/.npmrc` da máquina está em falta ou mal escrita               | confere o passo 3.2; confirma que o ficheiro é o da tua conta de utilizador, não o do projecto |
+| `npm install` dá `401`, `403` ou `ENEEDAUTH`                     | ainda há configuração do GitHub Packages a desviar o scope `@evolium-kit`   | passo 3 — `npm config get @evolium-kit:registry` tem de dar `undefined`                        |
+| `npm install` dá `404 Not Found` para `@evolium-kit/toolkit`     | idem, ou um registry interno/espelho que não replica o npm público          | passo 3; confirma `npm view @evolium-kit/toolkit version`                                      |
 | As classes da toolkit "não fazem nada"                           | a declaração `@layer` não é a primeira linha do `styles.css`                | passo 6                                                                                        |
 | Uma página de login ignora `redirectTo`                          | falta `withComponentInputBinding()`                                         | passo 7                                                                                        |
 | `/_evo/theme` dá 404, ou mostra a página errada                  | `provideEvoThemeStudio()` está depois do `provideRouter`, ou está em falta  | passo 8 — olha também à consola do browser, o aviso diz exactamente isto                       |
 | `ng add` corre mas nada muda no `app.config.ts`                  | o símbolo já existia (o `ng add` não duplica)                               | confere manualmente se já está lá; se não estiver, corre `ng add` outra vez                    |
-| `ng add` diz "The package does not provide any `ng add` actions" | limitação do GitHub Packages nos metadados do registry — não é um erro real | corre `ng generate @evolium-kit/toolkit:ng-add` — ver o aviso no passo 5                       |
+| `ng add` diz "The package does not provide any `ng add` actions" | o pacote ainda vem do GitHub Packages (metadados abreviados)                | passo 3; entretanto, `ng generate @evolium-kit/toolkit:ng-add`                                 |
 
-Se nada disto resolver, confirma primeiro com `npm whoami` (passo 3.4) — a
-maior parte dos problemas de instalação vêm de aí, não do projecto.
+Se nada disto resolver, confirma primeiro de onde vem o pacote:
+`npm config get @evolium-kit:registry` (tem de dar `undefined`) e
+`npm view @evolium-kit/toolkit version`. A maior parte dos problemas de
+instalação vêm daí, não do projecto.

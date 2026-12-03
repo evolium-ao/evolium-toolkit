@@ -10,7 +10,7 @@ antes [`INSTALL.md`](../INSTALL.md) e
 ## Preparar o ambiente
 
 ```bash
-git clone https://github.com/evolium-kit/evolium-toolkit.git
+git clone https://github.com/evolium-ao/evolium-toolkit.git
 cd evolium-toolkit
 npm ci
 ```
@@ -241,12 +241,42 @@ são desfeitos. O comando nunca corre `npm publish`.
 
 O workflow `.github/workflows/release.yml` confirma que a tag corresponde à
 versão do pacote, corre `test:lib`, `test:schematics` e `verify-install.mjs`,
-e só então publica no GitHub Packages. Se algum destes passos falhar, nada é
-publicado.
+e só então publica no **npm público** (`npm publish --provenance --access
+public`). Se algum destes passos falhar, nada é publicado.
+
+### Credenciais de publicação (npm)
+
+- O pacote vive no scope `@evolium-kit` do npmjs.com (organização
+  `evolium-kit`). Quem instala não precisa de nada; só o CI publica.
+- **Hoje:** o `release.yml` autentica-se com o secret **`NPM_TOKEN`** (granular
+  access token do npm, só com escrita em `@evolium-kit`), guardado no
+  environment `release` do repositório `evolium-ao/evolium-toolkit`.
+- **`--provenance`** exige `id-token: write` no job e que o `repository.url`
+  do `package.json` seja exactamente `git+https://github.com/evolium-ao/evolium-toolkit.git`.
+  O `verify-dist.mjs` confirma-o; se o repositório mudar outra vez de dono, o
+  publish falha com 422 até o corrigires.
+- **Objectivo: nenhum token a renovar.** O `NPM_TOKEN` (criado em 2026-12-03,
+  **expira em 2026-12-10**) serve só para o primeiro release, porque o npm só
+  aceita um *Trusted Publisher* num pacote que já existe. Depois do primeiro
+  release:
+  1. npmjs.com → pacote `@evolium-kit/toolkit` → **Settings → Trusted
+     Publisher → GitHub Actions**: dono `evolium-ao`, repositório
+     `evolium-toolkit`, workflow `release.yml`, environment `release`.
+  2. Na mesma página, em **Publishing access**, escolher "Require two-factor
+     authentication and disallow tokens". A partir daí, só o OIDC publica.
+  3. No `release.yml`, apagar as linhas `NODE_AUTH_TOKEN` dos dois steps de
+     publish; apagar o secret `NPM_TOKEN` do environment e revogar o token
+     no npmjs.com.
+
+  O workflow já tem o que o OIDC precisa (`id-token: write` e o step que
+  instala o npm 11.5.1+, porque o Node 20 traz o npm 10). Com o Trusted
+  Publisher configurado, o npm usa o OIDC e ignora o token. A provenance
+  passa a ser automática.
 
 Para testar o resultado sem publicar nada, corre o workflow manualmente pela
 aba **Actions** do GitHub, com a opção `dryRun` activa — faz tudo, incluindo
-`npm publish --dry-run`, sem tocar no registry.
+`npm publish --dry-run`, sem tocar no registry. Não valida o `NPM_TOKEN`: um
+token errado ou expirado só aparece no publish real (401/403).
 
 ## Estrutura do repositório
 
