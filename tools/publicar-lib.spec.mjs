@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   PIPELINE,
+  changelogTemVersao,
   compararVersoes,
   hoje,
+  ramoDeRelease,
   normalizarVersao,
   notasNaoPublicadas,
   prepararChangelog,
@@ -127,6 +129,28 @@ describe('trocarVersaoPackageJson', () => {
     expect(trocarVersaoPackageJson(texto, '0.2.2')).toBe(
       '{\n  "name": "x",\n  "version": "0.2.2",\n  "peer": { "version": "não" }\n}\n',
     );
+  });
+});
+
+describe('ramoDeRelease', () => {
+  it('release/vX.Y.Z', () => {
+    expect(ramoDeRelease('0.4.0')).toBe('release/v0.4.0');
+  });
+});
+
+describe('changelogTemVersao', () => {
+  const texto = '# C\r\n\r\n## [Não publicado]\r\n\r\n## [0.4.0] - 2026-12-04\r\n\r\n- X.\r\n';
+
+  it('encontra a secção da versão, com LF ou CRLF', () => {
+    expect(changelogTemVersao(texto, '0.4.0')).toBe(true);
+    expect(changelogTemVersao(texto.replace(/\r\n/g, '\n'), '0.4.0')).toBe(true);
+  });
+
+  it('não confunde com outra versão nem com texto a meio da linha', () => {
+    expect(changelogTemVersao(texto, '0.4.1')).toBe(false);
+    expect(changelogTemVersao('- ver ## [0.4.0] noutro sítio\n', '0.4.0')).toBe(false);
+    // 0.4.0 não pode bater certo com 0.4.00 nem 0.4.0x por prefixo:
+    expect(changelogTemVersao('## [0.4.01] - x\n', '0.4.0')).toBe(false);
   });
 });
 

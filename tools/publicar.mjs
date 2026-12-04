@@ -7,39 +7,47 @@ import { fileURLToPath } from 'node:url';
 import {
   NAO_PUBLICADO,
   PIPELINE,
+  changelogTemVersao,
   compararVersoes,
   hoje,
   normalizarVersao,
   notasNaoPublicadas,
   prepararChangelog,
+  ramoDeRelease,
   trocarVersaoPackageJson,
 } from './publicar-lib.mjs';
 
 /**
- * Prepara e envia uma versão nova da toolkit.
+ * Prepara e envia uma versão nova da toolkit, em duas fases, porque o `main`
+ * só aceita alterações por PR aprovado (ruleset da organização `evolium-ao`):
  *
- * Uso:
- *   npm run publicar -- --version v0.2.2 [--dry-run] [--yes]
+ *   1. npm run publicar -- --version v0.4.0 [--dry-run] [--yes]
+ *      Prepara o PR de release:
+ *        A. validações: versão vX.Y.Z maior que a actual, tag e ramo
+ *           release/vX.Y.Z livres (local e origin), ramo main, working tree
+ *           limpa, não atrás do origin/main, "[Não publicado]" com conteúdo;
+ *        —  resumo e confirmação, salvo --yes; só daqui em diante se altera
+ *           algum ficheiro;
+ *        B. versão em projects/toolkit/package.json e secção no CHANGELOG;
+ *        C. a mesma pipeline do .github/workflows/release.yml, já com a versão
+ *           nova, e confirmação de que dist/toolkit/package.json a tem;
+ *        D. ramo release/vX.Y.Z, commit "chore(release): X.Y.Z", push do ramo
+ *           e PR para o main (com `gh`); volta ao main.
  *
- * O `--` é obrigatório: sem ele o npm toma `--version` para si e só mostra a
- * versão do próprio npm.
+ *   2. (depois de o PR ser aprovado e entrar no main)
+ *      npm run publicar -- --version v0.4.0 --tag [--yes]
+ *        T. validações: ramo main igual ao origin/main, package.json com a
+ *           versão, CHANGELOG com a secção dela, tag livre;
+ *        —  confirmação, salvo --yes;
+ *        U. tag vX.Y.Z no HEAD do main e push só da tag;
+ *        E. se houver `gh`, acompanha o workflow de release (que espera pela
+ *           aprovação do environment `release`) até ao fim.
  *
- * Passos (pára no primeiro erro):
- *   A. validações — versão vX.Y.Z maior que a actual, tag livre (local e
- *      origin), ramo main, working tree limpa, não atrás do origin/main,
- *      secção "[Não publicado]" do CHANGELOG com conteúdo;
- *   —  resumo (versão anterior → nova, notas) e confirmação, salvo --yes;
- *      só a partir daqui se altera algum ficheiro;
- *   B. versão em projects/toolkit/package.json e secção nova no CHANGELOG;
- *   C. a mesma pipeline do .github/workflows/release.yml, já com a versão
- *      nova (o verify-install empacota o tarball que vai ser publicado), e
- *      confirmação de que dist/toolkit/package.json tem a versão da tag;
- *   D. commit "chore(release): X.Y.Z", tag vX.Y.Z e `git push --atomic`;
- *   E. se houver `gh`, acompanha o workflow de release até ao fim.
+ * O `--` é obrigatório: sem ele o npm toma `--version` para si.
  *
  * Nunca corre `npm publish`: quem publica é o GitHub Actions, por causa da
- * tag (regra inviolável 7). Se algo falhar antes do push, os ficheiros
- * voltam ao que eram; se o push falhar, o commit e a tag locais são desfeitos.
+ * tag (regra inviolável 7). Se algo falhar antes do push, os ficheiros e os
+ * ramos voltam ao que eram.
  */
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,13 +56,16 @@ const PKG_DIST = join(raiz, 'dist', 'toolkit', 'package.json');
 const CHANGELOG = join(raiz, 'CHANGELOG.md');
 const RAMO = 'main';
 
-const USO = `Uso: npm run publicar -- --version vX.Y.Z [--dry-run] [--yes]
+const USO = `Uso:
+  npm run publicar -- --version vX.Y.Z [--dry-run] [--yes]   1. abre o PR de release
+  npm run publicar -- --version vX.Y.Z --tag [--yes]         2. depois do merge: tag → publica
 
   --version vX.Y.Z  versão nova (também aceite como primeiro argumento)
-  --dry-run         valida, actualiza os ficheiros e corre a pipeline; no fim
-                    mostra o diff e repõe tudo. Sem commit, tag nem push.
-  --yes             não pede confirmação (a versão anterior e a nova são
-                    mostradas na mesma)
+  --tag             fase 2: cria e envia a tag vX.Y.Z no main (o PR de
+                    release já tem de ter entrado)
+  --dry-run         fase 1 sem efeitos: valida, actualiza os ficheiros e corre
+                    a pipeline; no fim mostra o diff e repõe tudo
+  --yes             não pede confirmação (o resumo é mostrado na mesma)
   --help            esta ajuda
 
 Não esquecer o "--" depois de "npm run publicar".`;
@@ -130,6 +141,7 @@ function lerArgumentos(argv) {
     versao: /** @type {string | undefined} */ (undefined),
     dryRun: false,
     sim: false,
+    tag: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -137,6 +149,7 @@ function lerArgumentos(argv) {
       console.log(USO);
       process.exit(0);
     } else if (a === '--dry-run') opcoes.dryRun = true;
+    else if (a === '--tag') opcoes.tag = true;
     else if (a === '--yes' || a === '-y') opcoes.sim = true;
     else if (a === '--version') opcoes.versao = argv[++i];
     else if (a.startsWith('--version=')) opcoes.versao = a.slice('--version='.length);
@@ -144,6 +157,9 @@ function lerArgumentos(argv) {
     else falhar(`argumento desconhecido: ${a}\n\n${USO}`);
   }
   if (!opcoes.versao) falhar(`falta a versão.\n\n${USO}`);
+  if (opcoes.tag && opcoes.dryRun) {
+    falhar('--dry-run é só da fase 1; a fase --tag não tem simulação (só cria e envia a tag).');
+  }
   try {
     return { ...opcoes, versao: normalizarVersao(opcoes.versao) };
   } catch (e) {
@@ -159,15 +175,15 @@ function lerArgumentos(argv) {
  *
  * @param {string} versao
  */
-function validar(versao) {
-  passo('A. Validações');
+/**
+ * Comum às duas fases: no main, sem alterações, actualizado com o origin, e
+ * com a tag livre.
+ *
+ * @param {string} versao
+ * @param {{ exigirIgualAoOrigin: boolean }} opcoes
+ */
+function validarRepositorio(versao, { exigirIgualAoOrigin }) {
   const tag = `v${versao}`;
-
-  const actual = JSON.parse(readFileSync(PKG, 'utf8')).version;
-  if (compararVersoes(versao, actual) <= 0) {
-    falhar(`a versão ${versao} não é maior do que a actual (${actual}).`);
-  }
-  console.log(`  versão: ${actual} → ${verde(versao)}`);
 
   const ramo = git('rev-parse', '--abbrev-ref', 'HEAD');
   if (ramo !== RAMO) falhar(`estás no ramo "${ramo}"; publica-se a partir de "${RAMO}".`);
@@ -183,6 +199,17 @@ function validar(versao) {
   if (atras > 0) {
     falhar(`o ${RAMO} está ${atras} commit(s) atrás do origin/${RAMO}. Fazer "git pull" primeiro.`);
   }
+  if (exigirIgualAoOrigin) {
+    // A tag tem de apontar para um commit que já está no origin/main (o que
+    // entrou pelo PR), nunca para um commit só local.
+    const afrente = Number(git('rev-list', '--count', `origin/${RAMO}..HEAD`));
+    if (afrente > 0) {
+      falhar(
+        `o ${RAMO} local tem ${afrente} commit(s) que não estão no origin/${RAMO}. ` +
+          'O main só muda por PR: tirar esses commits do main local primeiro.',
+      );
+    }
+  }
 
   if (
     correr('git', ['rev-parse', '-q', '--verify', `refs/tags/${tag}`], {
@@ -195,6 +222,40 @@ function validar(versao) {
   if (git('ls-remote', '--tags', 'origin', `refs/tags/${tag}`)) {
     falhar(`a tag ${tag} já existe no origin.`);
   }
+}
+
+/**
+ * A. Fase 1: tudo o que se verifica sem alterar nada. Devolve o CHANGELOG já
+ * transformado (falha aqui se a secção "[Não publicado]" estiver vazia).
+ *
+ * @param {string} versao
+ */
+function validar(versao) {
+  passo('A. Validações');
+  const tag = `v${versao}`;
+  const ramoRelease = ramoDeRelease(versao);
+
+  const actual = JSON.parse(readFileSync(PKG, 'utf8')).version;
+  if (compararVersoes(versao, actual) <= 0) {
+    falhar(`a versão ${versao} não é maior do que a actual (${actual}).`);
+  }
+  console.log(`  versão: ${actual} → ${verde(versao)}`);
+
+  validarRepositorio(versao, { exigirIgualAoOrigin: false });
+
+  if (
+    correr('git', ['rev-parse', '-q', '--verify', `refs/heads/${ramoRelease}`], {
+      capturar: true,
+      permitirFalha: true,
+    }).ok
+  ) {
+    falhar(
+      `o ramo ${ramoRelease} já existe localmente ("git branch -D ${ramoRelease}" se for lixo).`,
+    );
+  }
+  if (git('ls-remote', '--heads', 'origin', `refs/heads/${ramoRelease}`)) {
+    falhar(`o ramo ${ramoRelease} já existe no origin: há um PR de release desta versão em curso?`);
+  }
 
   const textoChangelog = readFileSync(CHANGELOG, 'utf8');
   let notas, changelog;
@@ -205,7 +266,9 @@ function validar(versao) {
     // Erros de validação da lib, não bugs: mensagem limpa, sem stack trace.
     falhar(e instanceof Error ? e.message : String(e));
   }
-  console.log(`  ramo ${RAMO}, working tree limpa, tag ${tag} livre, CHANGELOG com conteúdo.`);
+  console.log(
+    `  ramo ${RAMO}, working tree limpa, tag ${tag} e ramo ${ramoRelease} livres, CHANGELOG com conteúdo.`,
+  );
   return { changelog, actual, notas };
 }
 
@@ -224,13 +287,14 @@ async function resumirEConfirmar({ versao, actual, notas, dryRun, sim }) {
   console.log(
     dryRun
       ? '\n  Dry-run: corre a pipeline e repõe tudo no fim. Nada é enviado.'
-      : `\n  A seguir: pipeline completa (alguns minutos), commit "chore(release): ${versao}",\n` +
-          `  tag v${versao} e push para o origin. O GitHub Actions publica depois.`,
+      : `\n  A seguir: pipeline completa (alguns minutos), ramo ${ramoDeRelease(versao)} com o commit\n` +
+          `  "chore(release): ${versao}", push e PR para o ${RAMO}. Nada é publicado ainda: depois do\n` +
+          `  merge do PR, "npm run publicar -- --version v${versao} --tag" cria a tag e publica.`,
   );
 
   if (dryRun || sim) return;
   if (!process.stdin.isTTY) falhar('sem terminal interactivo para confirmar: usar --yes.');
-  if (!(await confirmar(`\nPublicar ${actual} → ${versao}?`))) {
+  if (!(await confirmar(`\nAbrir o PR de release ${actual} → ${versao}?`))) {
     falhar('cancelado. Nada foi alterado.');
   }
 }
@@ -325,30 +389,119 @@ function correrPipeline(versao) {
   console.log(verde(`✔ dist/toolkit/package.json tem a versão ${versao}`));
 }
 
-/** @param {string} versao */
-function enviar(versao) {
-  passo('D. Commit, tag e push');
-  const tag = `v${versao}`;
+const temGh = () => correr('gh', ['--version'], { capturar: true, permitirFalha: true }).ok;
+
+/**
+ * D. Fase 1: ramo release/vX.Y.Z com o commit da versão, push e PR. No fim
+ * volta ao main, que fica exactamente como estava.
+ *
+ * @param {string} versao
+ * @param {string} notas
+ */
+function abrirPR(versao, notas) {
+  passo('D. Ramo, commit, push e PR');
+  const ramo = ramoDeRelease(versao);
+  // Leva as alterações da versão (package.json e CHANGELOG) para o ramo novo.
+  git('switch', '--quiet', '-c', ramo);
   git('add', 'projects/toolkit/package.json', 'CHANGELOG.md');
   git('commit', '--quiet', '-m', `chore(release): ${versao}`);
-  git('tag', tag);
-  console.log(`  commit "chore(release): ${versao}" e tag ${tag} criados.`);
+  console.log(`  ramo ${ramo} com o commit "chore(release): ${versao}".`);
 
-  const push = correr('git', ['push', '--atomic', 'origin', RAMO, tag], { permitirFalha: true });
+  const push = correr('git', ['push', '--set-upstream', 'origin', ramo], { permitirFalha: true });
   if (!push.ok) {
-    // Desfaz só o que este script criou; a working tree estava limpa no início.
-    git('tag', '-d', tag);
-    git('reset', '--keep', 'HEAD~1');
-    falhar('o push falhou; o commit e a tag locais foram desfeitos. Nada foi enviado.');
+    // Desfaz só o que este script criou: o main volta a ter os ficheiros de
+    // antes (a working tree estava limpa no início) e o ramo desaparece.
+    git('switch', '--quiet', RAMO);
+    git('branch', '-D', ramo);
+    falhar(`o push do ramo ${ramo} falhou; o ramo local foi apagado. Nada foi enviado.`);
   }
-  console.log(verde(`✔ ${RAMO} e ${tag} enviados para o origin.`));
+  console.log(verde(`✔ ${ramo} enviado para o origin.`));
+
+  const titulo = `chore(release): ${versao}`;
+  const corpo =
+    `Release ${versao}. Depois do merge, publicar com:\n\n` +
+    '```bash\n' +
+    `npm run publicar -- --version v${versao} --tag\n` +
+    '```\n\n' +
+    `## CHANGELOG\n\n${notas}\n`;
+  const manual = `https://github.com/evolium-ao/evolium-toolkit/compare/${RAMO}...${ramo}?expand=1`;
+  if (temGh()) {
+    const pr = correr(
+      'gh',
+      ['pr', 'create', '--base', RAMO, '--head', ramo, '--title', titulo, '--body', corpo],
+      { capturar: true, permitirFalha: true },
+    );
+    if (pr.ok) console.log(verde(`✔ PR aberto: ${pr.saida}`));
+    else console.log(amarelo(`  o "gh pr create" falhou; abre o PR à mão: ${manual}`));
+  } else {
+    console.log(`  "gh" não está instalado; abre o PR à mão: ${manual}`);
+  }
+
+  git('switch', '--quiet', RAMO);
+  console.log(
+    `\n${negrito('Próximo:')} pedir a aprovação do PR, fazer merge, e depois:\n` +
+      `  git pull\n  npm run publicar -- --version v${versao} --tag`,
+  );
+}
+
+/**
+ * T. Fase 2: o PR de release já entrou no main?
+ *
+ * @param {string} versao
+ */
+function validarTag(versao) {
+  passo('T. Validações (fase 2: tag)');
+  validarRepositorio(versao, { exigirIgualAoOrigin: true });
+
+  const actual = JSON.parse(readFileSync(PKG, 'utf8')).version;
+  if (actual !== versao) {
+    falhar(
+      `projects/toolkit/package.json tem a versão ${actual}, e não ${versao}. ` +
+        `O PR de release (${ramoDeRelease(versao)}) já entrou no ${RAMO}? Depois do merge: "git pull".`,
+    );
+  }
+  if (!changelogTemVersao(readFileSync(CHANGELOG, 'utf8'), versao)) {
+    falhar(`o CHANGELOG.md não tem a secção "## [${versao}]".`);
+  }
+  console.log(
+    `  ${RAMO} igual ao origin/${RAMO}, package.json e CHANGELOG em ${versao}, tag v${versao} livre.`,
+  );
+}
+
+/**
+ * U. Fase 2: tag no HEAD do main e push só da tag (o main não muda).
+ *
+ * @param {string} versao
+ * @param {boolean} sim
+ */
+async function enviarTag(versao, sim) {
+  const tag = `v${versao}`;
+  passo('Resumo');
+  console.log(`  Tag ${negrito(verde(tag))} em ${git('log', '-1', '--format=%h %s')}`);
+  console.log(
+    '  A seguir: push da tag; o release.yml corre a pipeline, espera pela aprovação do\n' +
+      '  environment "release" (Actions → Review deployments) e publica no npm.',
+  );
+  if (!sim) {
+    if (!process.stdin.isTTY) falhar('sem terminal interactivo para confirmar: usar --yes.');
+    if (!(await confirmar(`\nCriar e enviar ${tag}?`))) falhar('cancelado. Nada foi alterado.');
+  }
+
+  passo('U. Tag e push');
+  git('tag', tag);
+  const push = correr('git', ['push', 'origin', `refs/tags/${tag}`], { permitirFalha: true });
+  if (!push.ok) {
+    git('tag', '-d', tag);
+    falhar(`o push da tag ${tag} falhou; a tag local foi apagada. Nada foi enviado.`);
+  }
+  console.log(verde(`✔ ${tag} enviada para o origin.`));
 }
 
 /** @param {string} versao */
 async function acompanhar(versao) {
   passo('E. Workflow de release');
   const tag = `v${versao}`;
-  if (!correr('gh', ['--version'], { capturar: true, permitirFalha: true }).ok) {
+  if (!temGh()) {
     console.log(
       '  "gh" não está instalado: acompanha em https://github.com/evolium-ao/evolium-toolkit/actions',
     );
@@ -385,6 +538,11 @@ async function acompanhar(versao) {
     );
     return;
   }
+  console.log(
+    amarelo(
+      `  run ${id}: aprova a publicação em Actions → (este run) → Review deployments → "release".`,
+    ),
+  );
   const r = correr('gh', ['run', 'watch', id, '--exit-status'], { permitirFalha: true });
   if (!r.ok) {
     falhar(
@@ -392,16 +550,32 @@ async function acompanhar(versao) {
         `ver "gh run view ${id} --log-failed".`,
     );
   }
-  console.log(verde(`✔ @evolium-kit/toolkit@${versao} publicado no npm (https://www.npmjs.com/package/@evolium-kit/toolkit).`));
+  console.log(
+    verde(
+      `✔ @evolium-kit/toolkit@${versao} publicado no npm (https://www.npmjs.com/package/@evolium-kit/toolkit).`,
+    ),
+  );
   console.log(`\nNo projecto consumidor: npm install @evolium-kit/toolkit@${versao}`);
 }
 
 // -------------------------------------------------------------------------- main
 
 async function main() {
-  const { versao, dryRun, sim } = lerArgumentos(process.argv.slice(2));
-  console.log(negrito(`Publicar @evolium-kit/toolkit ${versao}${dryRun ? ' (dry-run)' : ''}`));
+  const { versao, dryRun, sim, tag } = lerArgumentos(process.argv.slice(2));
 
+  if (tag) {
+    console.log(negrito(`Publicar @evolium-kit/toolkit ${versao} — fase 2: tag`));
+    validarTag(versao);
+    await enviarTag(versao, sim);
+    await acompanhar(versao);
+    return;
+  }
+
+  console.log(
+    negrito(
+      `Publicar @evolium-kit/toolkit ${versao} — fase 1: PR de release${dryRun ? ' (dry-run)' : ''}`,
+    ),
+  );
   const { changelog, actual, notas } = validar(versao);
   await resumirEConfirmar({ versao, actual, notas, dryRun, sim });
   const ficheiros = guardarOriginais([PKG, CHANGELOG]);
@@ -414,7 +588,7 @@ async function main() {
       passo('Dry-run: o que seria enviado');
       correr('git', ['--no-pager', 'diff', '--stat']);
       console.log(
-        `\n  commit "chore(release): ${versao}", tag v${versao}, push --atomic origin ${RAMO} v${versao}`,
+        `\n  ramo ${ramoDeRelease(versao)}, commit "chore(release): ${versao}", push e PR para o ${RAMO}`,
       );
       ficheiros.repor();
       console.log(verde('\n✔ Dry-run terminado: ficheiros repostos, nada enviado.'));
@@ -422,14 +596,12 @@ async function main() {
     }
 
     ficheiros.confirmarIntacto();
-    enviar(versao);
+    abrirPR(versao, notas);
     ficheiros.largar();
   } catch (e) {
     ficheiros.repor();
     throw e;
   }
-
-  await acompanhar(versao);
 }
 
 main().catch((e) => {
