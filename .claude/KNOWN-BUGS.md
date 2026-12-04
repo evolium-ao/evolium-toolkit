@@ -71,6 +71,23 @@ de registry npm. As opções, nenhuma perfeita:
 
 ---
 
+## 🔴 CI (`ci.yml`) vermelho desde a 0.3.2: `prettier --check` falha
+
+**Descoberto** em 2026-12-04, no PR #1 (npm público). O primeiro passo do
+`ci.yml` (`npx prettier --check .`) falha em todos os pushes para o `main`
+desde a `0.3.2` (2026-10-16), e por isso o build, os testes e o
+`verify-install` do CI **nunca chegam a correr**. Localmente, 174 ficheiros
+não respeitam o `.prettierrc`; não é uma questão de CRLF (o índice está todo
+em LF). O `release.yml` não corre o Prettier, por isso as publicações
+continuaram a sair.
+
+**Para corrigir:** um PR só de formatação (`npx prettier --write .`, sem
+mais alterações, para o diff ser revisível), e depois tornar o check do
+`ci.yml` obrigatório no `main` (branch protection) para não voltar a
+acumular.
+
+---
+
 ## 🟡 `ng add` não injecta `withComponentInputBinding()`
 
 **Onde:** `projects/toolkit/schematics/ng-add/index.ts`

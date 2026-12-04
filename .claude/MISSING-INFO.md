@@ -48,17 +48,15 @@ trocá-lo por Trusted Publishing (OIDC), ver `docs/contributing.md`.
 
 ---
 
-## 🟡 `environment: release` existe — falta confirmar o aprovador
+## 🟢 `environment: release` com aprovador — resolvido
 
-O environment `release` existe em `evolium-ao/evolium-toolkit` (confirmado
-em 2026-12-03 com `gh api …/environments`) e guarda o secret `NPM_TOKEN`.
-**Confirmado em 2026-12-03: não tem nenhuma regra de protecção**
-(`protection_rules: []`). Qualquer push de tag `v*.*.*` publica no npm
-público sem aprovação de ninguém, e uma versão publicada só pode ser
-retirada nas primeiras 72 h.
+O environment `release` de `evolium-ao/evolium-toolkit` guarda o secret
+`NPM_TOKEN` e, desde 2026-12-04, tem **Required reviewers: `admiro-andre`**
+(`prevent_self_review: false`). Cada tag `v*.*.*` espera por aprovação em
+Actions → Review deployments antes de publicar no npm público.
 
-**Quem resolve:** quem administra o repositório. Decisão associada: quem
-deve ser o aprovador designado desse environment?
+**Por decidir:** juntar um segundo aprovador, para os releases não
+dependerem de uma só pessoa.
 
 ---
 
