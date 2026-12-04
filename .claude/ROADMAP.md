@@ -4,7 +4,7 @@ O que está feito, o que falta, e a ordem sugerida. Actualizar sempre que uma
 fase muda de estado — este ficheiro serve para não repetir trabalho já feito
 nem esquecer o que falta.
 
-_Última actualização: 2026-12-03, sobre a versão **0.3.6** (publicada no GitHub Packages) + `EvoCheckbox`, `EvoRadio`, `EvoTooltip`, `EvoDatePicker` (com `mask` no `EvoTextField`) e `EvoToast` por publicar. A próxima versão é a primeira no **npm público** (Apache-2.0, sem token para instalar)._
+_Última actualização: 2026-12-04, sobre a versão **0.3.6** (publicada no GitHub Packages) + `EvoCheckbox`, `EvoRadio`, `EvoTooltip`, `EvoDatePicker` (com `mask` no `EvoTextField`) e `EvoToast` por publicar. A próxima versão é a primeira no **npm público** (Apache-2.0, sem token para instalar)._
 
 ## Feito
 
@@ -49,7 +49,9 @@ Objectivo: qualquer pessoa instala `@evolium-kit/toolkit` sem token nem `.npmrc`
 - [x] `publishConfig` → `registry.npmjs.org` + `access: public`; `repository.url` → `evolium-ao/evolium-toolkit`
 - [x] `release.yml` publica no npm com `--provenance`; `verify-dist.mjs` confirma registry, acesso, repositório e `LICENSE`
 - [x] `INSTALL.md` sem token, com o guia de migração para quem vinha do GitHub Packages
-- [ ] Primeiro release no npm (`/publicar`), com `dryRun` antes
+- [x] Tudo isto no `main` (PR #1, 2026-12-04); simulação do `release.yml` passou
+- [x] `/publicar` em duas fases (PR de release → `--tag`), porque o `main` passou a só aceitar PRs aprovados (ruleset da organização)
+- [ ] Primeiro release no npm (`/publicar v0.4.0` e depois `/publicar v0.4.0 --tag`)
 - [ ] Validar `ng add` sem token numa máquina limpa e fechar o bug 🟢 do `KNOWN-BUGS.md`
 - [ ] Migrar os projectos consumidores (apagar `@evolium-kit:registry` do `.npmrc`, regenerar o lockfile)
 - [ ] **Até 2026-12-10** (o `NPM_TOKEN` expira): trocar o token por Trusted Publishing (OIDC). O workflow já está pronto (npm 11.5.1+, `id-token: write`); falta configurar no npmjs.com e apagar o token. Ver `docs/contributing.md`

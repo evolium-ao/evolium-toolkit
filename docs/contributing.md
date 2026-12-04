@@ -171,24 +171,30 @@ consumidor real a vive. Já apanhou dois bugs que nenhum outro teste via.
 A publicação é feita **apenas** pelo GitHub Actions — nunca `npm publish` a
 partir de uma máquina local.
 
-### Com o comando `publicar` (recomendado)
+### Com o comando `publicar` (recomendado): duas fases
 
-1. Documentar as alterações na secção `## [Não publicado]` do `CHANGELOG.md`,
-   seguindo Keep a Changelog, e fazer commit.
-2. Correr:
+O `main` só aceita alterações por **PR aprovado** (ruleset "branch control"
+da organização `evolium-ao`: 1 aprovação de uma equipa designada, dada
+depois do último push). Por isso a versão nova chega ao `main` por um PR, e
+só depois se cria a tag que publica.
 
-   ```bash
-   npm run publicar -- --version v0.2.2
-   ```
+**Antes:** documentar as alterações na secção `## [Não publicado]` do
+`CHANGELOG.md`, seguindo Keep a Changelog. Essas notas entram no `main` pelo
+PR normal da funcionalidade.
 
-   O `--` é obrigatório: sem ele o npm toma `--version` para si e só mostra a
-   versão do próprio npm. No Claude Code, `/publicar v0.2.2` faz o mesmo.
+**Fase 1: abrir o PR de release**
 
-O comando (`tools/publicar.mjs`):
+```bash
+npm run publicar -- --version v0.4.0
+```
+
+O `--` é obrigatório: sem ele o npm toma `--version` para si. No Claude Code,
+`/publicar v0.4.0` faz o mesmo.
 
 1. **Valida**, sem alterar nada: formato `vX.Y.Z` e maior do que a versão
-   actual, tag livre localmente e no `origin`, ramo `main`, working tree
-   limpa, `main` não atrás do `origin/main`, e `[Não publicado]` com conteúdo.
+   actual, tag `vX.Y.Z` e ramo `release/vX.Y.Z` livres (local e `origin`),
+   ramo `main`, working tree limpa, `main` não atrás do `origin/main`, e
+   `[Não publicado]` com conteúdo.
 2. **Mostra a versão anterior e a nova**, e as notas do CHANGELOG, e pede
    confirmação. Só depois disto mexe em ficheiros.
 3. Actualiza `projects/toolkit/package.json` e move as notas para
@@ -196,19 +202,39 @@ O comando (`tools/publicar.mjs`):
 4. Corre a **mesma pipeline do `release.yml`** (mais `test:tools`), já com a
    versão nova: `build:lib`, `verify-dist`, `test:lib`, `test:schematics`,
    `verify-install`, e confirma a versão em `dist/toolkit/package.json`.
-5. Faz commit `chore(release): X.Y.Z`, cria a tag `vX.Y.Z` e envia os dois com
-   `git push --atomic` (ou entram os dois, ou nenhum).
-6. Se o `gh` estiver instalado, acompanha o workflow de release até ao fim.
+5. Cria o ramo `release/vX.Y.Z` com o commit `chore(release): X.Y.Z`, envia-o
+   e abre o PR para o `main` (com o `gh`; sem ele, mostra o link para o abrir).
+   Volta ao `main`, que fica como estava.
 
-Se algo falhar antes do push (ou com Ctrl+C), o `package.json` e o
-`CHANGELOG.md` voltam ao que eram; se o push falhar, o commit e a tag locais
-são desfeitos. O comando nunca corre `npm publish`.
+**Entre as fases:** pedir a aprovação do PR a alguém da equipa designada,
+**não fazer mais pushes para o ramo** (anulam a aprovação), fazer merge, e
+`git pull` no `main`.
 
-| Opção       | Efeito                                                                         |
-| ----------- | ------------------------------------------------------------------------------ |
-| `--dry-run` | tudo até à pipeline, depois mostra o diff e repõe os ficheiros; nada é enviado |
-| `--yes`     | não pede confirmação (o resumo é mostrado na mesma)                            |
-| `--help`    | ajuda                                                                          |
+**Fase 2: tag e publicação**
+
+```bash
+npm run publicar -- --version v0.4.0 --tag
+```
+
+1. **Valida**: ramo `main` **igual** ao `origin/main` (nem atrás nem à
+   frente), `package.json` com a versão `X.Y.Z`, CHANGELOG com a secção
+   `## [X.Y.Z]`, tag livre.
+2. Pede confirmação, cria a tag `vX.Y.Z` no `HEAD` do `main` e envia **só a
+   tag** (o `main` não muda).
+3. Com o `gh`, acompanha o workflow de release. O workflow **espera pela tua
+   aprovação** do environment `release` (Actions → o run → Review
+   deployments) antes de publicar.
+
+Se algo falhar antes de um push (ou com Ctrl+C), os ficheiros e os ramos
+voltam ao que eram; se o push falhar, o ramo ou a tag locais são apagados. O
+comando nunca corre `npm publish`.
+
+| Opção       | Efeito                                                                                   |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| `--tag`     | fase 2: cria e envia a tag (o PR de release já tem de ter entrado no `main`)             |
+| `--dry-run` | só na fase 1: tudo até à pipeline, depois mostra o diff e repõe os ficheiros; nada é enviado |
+| `--yes`     | não pede confirmação (o resumo é mostrado na mesma)                                      |
+| `--help`    | ajuda                                                                                    |
 
 #### Se a publicação parar a meio
 
@@ -217,24 +243,31 @@ são desfeitos. O comando nunca corre `npm publish`.
 - **Não fazer commit enquanto o comando corre.** Se o `HEAD` mudar, o comando
   pára antes do commit e **não** repõe os ficheiros, para não desfazer esse
   commit.
-- Se ficou um commit local com a versão (sem tag e sem push; confirmar com
-  `git status -sb` e `git ls-remote --tags origin`), desfazê-lo e correr de novo:
+- Se a fase 1 parou e ficou um ramo `release/vX.Y.Z` local sem push
+  (confirmar com `git branch` e `git ls-remote --heads origin`), voltar ao
+  `main`, apagá-lo e correr de novo:
 
   ```bash
+  git switch main
   git checkout -- CHANGELOG.md projects/toolkit/package.json   # só se aparecerem como alterados
-  git reset --keep HEAD~1                                      # tira o commit da versão
+  git branch -D release/vX.Y.Z
   npm run publicar -- --version vX.Y.Z
   ```
 
+- Se o ramo já está no `origin` mas o PR não abriu, abri-lo à mão (o comando
+  mostra o link). Não correr a fase 1 outra vez: recusa um ramo de release
+  que já exista.
+
 ### À mão
 
-1. Actualizar a versão em `projects/toolkit/package.json`.
-2. Documentar a alteração em `CHANGELOG.md`, seguindo Keep a Changelog.
-3. Criar e enviar a tag:
+1. Num ramo `release/vX.Y.Z`: actualizar a versão em
+   `projects/toolkit/package.json` e mover as notas do `CHANGELOG.md` para
+   `## [X.Y.Z] - AAAA-MM-DD`; commit `chore(release): X.Y.Z`; PR para o `main`.
+2. Depois do merge, no `main` actualizado, criar e enviar só a tag:
 
    ```bash
-   git tag v0.2.0
-   git push origin v0.2.0
+   git tag v0.4.0
+   git push origin v0.4.0
    ```
 
 ### Depois do push da tag

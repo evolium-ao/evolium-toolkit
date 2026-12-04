@@ -137,6 +137,27 @@ export function trocarVersaoPackageJson(texto, versao) {
   return texto.replace(re, `$1${versao}$2`);
 }
 
+/**
+ * Nome do ramo do PR de release. O `main` só aceita alterações por PR
+ * (ruleset da organização), por isso a versão nova chega lá por este ramo.
+ *
+ * @param {string} versao `X.Y.Z`
+ */
+export function ramoDeRelease(versao) {
+  return `release/v${versao}`;
+}
+
+/**
+ * O CHANGELOG já tem a secção `## [X.Y.Z]`? É o sinal de que o PR de release
+ * dessa versão entrou no `main` e a tag pode ser criada.
+ *
+ * @param {string} texto  conteúdo do CHANGELOG.md
+ * @param {string} versao `X.Y.Z`
+ */
+export function changelogTemVersao(texto, versao) {
+  return texto.split(/\r?\n/).some((l) => l.startsWith(`## [${versao}]`));
+}
+
 /** Data local em `AAAA-MM-DD` (não UTC: a data do changelog é a de quem publica). */
 export function hoje(agora = new Date()) {
   const p = (/** @type {number} */ n) => String(n).padStart(2, '0');
