@@ -1,0 +1,38 @@
+/*
+ * Estilos do `evo-radio-group`. Não declara nenhum token `--evo-radio-*`
+ * (Regra 1): os tokens estão em radio.css, no radio.
+ */
+
+@layer evo.components {
+  :host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--evo-space-xs);
+  }
+
+  .evo-radio-group__label {
+    color: var(--evo-field-label-fg, var(--evo-color-on-surface));
+    font-size: var(--evo-field-label-font-size, var(--evo-font-size-md));
+    font-weight: var(--evo-field-label-font-weight, 500);
+  }
+
+  .evo-radio-group__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--evo-space-sm);
+  }
+
+  :host([data-evo-orientation='horizontal']) .evo-radio-group__list {
+    flex-flow: row wrap;
+    gap: var(--evo-space-sm) var(--evo-space-lg);
+  }
+
+  .evo-radio-group__message {
+    color: var(--evo-field-hint-fg, var(--evo-color-on-surface-muted));
+    font-size: var(--evo-font-size-sm);
+  }
+
+  .evo-radio-group__message--error {
+    color: var(--evo-field-error-fg, var(--evo-color-danger));
+  }
+}

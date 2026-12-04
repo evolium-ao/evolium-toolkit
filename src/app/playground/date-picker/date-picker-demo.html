@@ -1,0 +1,117 @@
+<evo-card>
+  <h2 slot="title">Date picker</h2>
+  <p class="muted">
+    Caixa de texto com máscara (<code>dd/MM/yyyy</code>) + calendário. O valor é uma string ISO. ↓
+    abre; setas movem o dia; PageUp/PageDown o mês; Enter/Espaço escolhem; Escape fecha; o Enter
+    nunca submete o formulário.
+  </p>
+
+  <h3>Básico</h3>
+  <div class="row row--fields">
+    <evo-date-picker id="dp-basico" [(value)]="basico" label="Até à data" clearable />
+    <span class="muted" id="dp-basico-estado">value = {{ basico() ?? 'null' }}</span>
+  </div>
+
+  <h3>Formato yyyy-MM-dd, com valor inicial</h3>
+  <div class="row row--fields">
+    <evo-date-picker id="dp-iso" [(value)]="iso" label="Data ISO" format="yyyy-MM-dd" />
+    <span class="muted" id="dp-iso-estado">value = {{ iso() ?? 'null' }}</span>
+  </div>
+
+  <h3>Num formulário (obrigatório, min/max, erro)</h3>
+  <form [formGroup]="formulario" (ngSubmit)="enviar()" class="form-demo" id="dp-form" novalidate>
+    <evo-date-picker formControlName="nascimento" label="Data de nascimento" hint="dd/mm/aaaa" />
+    <evo-date-picker
+      formControlName="entrega"
+      label="Data de entrega"
+      [min]="minEntrega"
+      [max]="maxEntrega"
+      optional
+      hint="Entre 05/11/2026 e 20/12/2026."
+    />
+    <div class="row">
+      <button evoButton type="submit">Enviar</button>
+      <span class="muted" id="dp-form-estado">{{ enviado() }}</span>
+    </div>
+  </form>
+
+  <h3>Datas bloqueadas (fins-de-semana e 25 de dezembro)</h3>
+  <div class="row row--fields">
+    <evo-date-picker
+      id="dp-bloqueadas"
+      [(value)]="util"
+      label="Dia útil"
+      [isDateDisabled]="bloqueada"
+    />
+    <span class="muted" id="dp-bloqueadas-estado">value = {{ util() ?? 'null' }}</span>
+  </div>
+
+  <h3>Semana a começar ao domingo, com número da semana</h3>
+  <div class="row row--fields">
+    <evo-date-picker
+      id="dp-semana"
+      [(value)]="semana"
+      label="Data"
+      [firstDayOfWeek]="0"
+      weekNumbers
+    />
+  </div>
+
+  <h3>Tamanhos, desactivado e só de leitura</h3>
+  <div class="row row--fields">
+    @for (t of ['sm', 'md', 'lg']; track t) {
+      <evo-date-picker [size]="t" [label]="'Tamanho ' + t" value="2026-11-18" />
+    }
+    <evo-date-picker id="dp-desactivado" label="Desactivado" disabled value="2026-03-28" />
+    <evo-date-picker id="dp-leitura" label="Só de leitura" readonly value="2026-03-28" />
+  </div>
+
+  <h3>Tokens</h3>
+  <div class="row row--fields">
+    <evo-date-picker
+      id="dp-token-instancia"
+      label="Só este"
+      value="2026-11-18"
+      [evoTokens]="{
+        'date-picker-day-selected-bg': '#0d9488',
+        'date-picker-day-radius': '9999px',
+        'date-picker-day-size': '34px',
+        'date-picker-panel-radius': '16px',
+      }"
+    />
+    <section
+      [evoTokens]="{ 'date-picker-day-selected-bg': '#7c3aed', 'date-picker-panel-bg': '#faf5ff' }"
+    >
+      <evo-date-picker id="dp-token-subarvore" label="Subárvore roxa" value="2026-11-18" />
+    </section>
+  </div>
+
+  <h3>Junto à borda (vira) e dentro de um modal (Escape)</h3>
+  <div class="row row--fields">
+    <button evoButton variant="outline" id="dp-alternar-borda" (click)="borda.set(!borda())">
+      {{ borda() ? 'Esconder' : 'Mostrar' }} o campo colado ao fundo da janela
+    </button>
+    @if (borda()) {
+      <div
+        style="
+          position: fixed;
+          inset-block-end: 4px;
+          inset-inline-start: 50%;
+          inline-size: 16rem;
+          z-index: 1;
+        "
+      >
+        <evo-date-picker id="dp-borda" label="Junto ao fundo" value="2026-11-18" />
+      </div>
+    }
+    <button evoButton variant="outline" id="dp-abrir-modal" (click)="aberto.set(true)">
+      Abrir modal
+    </button>
+  </div>
+  <evo-modal [(open)]="aberto" heading="Data dentro de um modal">
+    <evo-date-picker id="dp-no-modal" [(value)]="noModal" label="Data" />
+    <div slot="footer">
+      <button evoButton (click)="aberto.set(false)">Fechar</button>
+    </div>
+  </evo-modal>
+</evo-card>

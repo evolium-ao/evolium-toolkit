@@ -1,0 +1,133 @@
+<evo-card>
+  <h2 slot="title">Toast</h2>
+  <p class="muted">
+    Notificações que não bloqueiam. Pausam com o rato, o foco e o separador escondido; Escape fecha
+    o que tem o foco. Anunciadas por <code>LiveAnnouncer</code> (erro: <code>assertive</code>).
+  </p>
+
+  <h3>Tons</h3>
+  <div class="row row--fields">
+    <button evoButton id="ts-success" (click)="toasts.success('Registo guardado.')">Sucesso</button>
+    <button evoButton id="ts-error" variant="danger" (click)="toasts.error('Falhou o envio.')">
+      Erro (não fecha sozinho)
+    </button>
+    <button
+      evoButton
+      id="ts-warning"
+      variant="outline"
+      (click)="toasts.warning('Sessão a expirar.')"
+    >
+      Aviso
+    </button>
+    <button
+      evoButton
+      id="ts-info"
+      variant="outline"
+      (click)="toasts.info('Nova versão disponível.')"
+    >
+      Informação
+    </button>
+    <button evoButton id="ts-neutral" variant="ghost" (click)="toasts.show('Só texto, sem tom.')">
+      Neutro
+    </button>
+  </div>
+
+  <h3>Descrição e acção</h3>
+  <div class="row row--fields">
+    <button evoButton id="ts-undo" variant="outline" (click)="apagar()">
+      Apagar registo (Desfazer)
+    </button>
+    <button evoButton id="ts-retry" variant="outline" (click)="falhar()">
+      Erro com "Tentar de novo"
+    </button>
+    <span class="muted" id="ts-apagados">Apagados agora: {{ apagados().join(', ') || '—' }}</span>
+  </div>
+
+  <h3>Actualizar por id e promise()</h3>
+  <div class="row row--fields">
+    <button evoButton id="ts-id" variant="outline" (click)="guardarPorId()">
+      "A guardar…" → "Guardado" (mesmo id)
+    </button>
+    <button evoButton id="ts-ok" variant="outline" (click)="enviar(false)">promise() ok</button>
+    <button evoButton id="ts-ko" variant="outline" (click)="enviar(true)">promise() falha</button>
+  </div>
+
+  <h3>As 6 posições</h3>
+  <div class="row row--fields" id="ts-posicoes">
+    @for (p of posicoes; track p) {
+      <button
+        evoButton
+        variant="ghost"
+        size="sm"
+        (click)="toasts.info(p, { position: p, duration: 4000 })"
+      >
+        {{ p }}
+      </button>
+    }
+  </div>
+
+  <h3>Barra de tempo, clique para fechar, fila</h3>
+  <div class="row row--fields">
+    <button
+      evoButton
+      id="ts-progress"
+      variant="outline"
+      (click)="toasts.success('Com barra de tempo (8 s).', { duration: 8000, showProgress: true })"
+    >
+      Barra de tempo
+    </button>
+    <button
+      evoButton
+      id="ts-click"
+      variant="outline"
+      (click)="
+        toasts.info('Clique em mim para fechar.', {
+          duration: 0,
+          dismissOnClick: true,
+          closable: false,
+        })
+      "
+    >
+      Clique fecha
+    </button>
+    <button evoButton id="ts-fila" variant="outline" (click)="fila()">Disparar 5 (limite 3)</button>
+    <button evoButton id="ts-fechar-todos" variant="ghost" (click)="toasts.dismissAll()">
+      Fechar todos
+    </button>
+  </div>
+
+  <h3>Conteúdo rico e por cima de um modal</h3>
+  <div class="row row--fields">
+    <ng-template #rico let-ref>
+      <strong>Importação concluída</strong> —
+      <a href="#ts-rico" (click)="ref.dismiss()">ver relatório</a>
+    </ng-template>
+    <button
+      evoButton
+      id="ts-rico"
+      variant="outline"
+      (click)="
+        toasts.success(rico, { duration: 0, announce: 'Importação concluída. Ver relatório.' })
+      "
+    >
+      Template
+    </button>
+    <button evoButton id="ts-modal" variant="outline" (click)="modalAberto.set(true)">
+      Abrir modal
+    </button>
+  </div>
+</evo-card>
+
+<evo-modal [(open)]="modalAberto" heading="Modal aberto">
+  <p>O toast abre-se por cima deste modal.</p>
+  <div slot="footer">
+    <button
+      evoButton
+      id="ts-no-modal"
+      (click)="toasts.success('Por cima do modal.', { duration: 0 })"
+    >
+      Abrir toast
+    </button>
+    <button evoButton variant="ghost" (click)="modalAberto.set(false)">Fechar</button>
+  </div>
+</evo-modal>

@@ -1,0 +1,135 @@
+import { EvoComponentMeta } from '@evolium-kit/toolkit/core';
+
+/**
+ * Metadados para o Theme Studio.
+ *
+ * Cada token aqui tem de existir em tooltip.css (ou ser lido por
+ * `evo-tooltip.ts`, o `z-index`), e vice-versa: o painel de propriedades é
+ * gerado a partir desta lista.
+ */
+export const evoTooltipMeta: EvoComponentMeta = {
+  id: 'tooltip',
+  label: 'Tooltip',
+  category: 'Superfícies',
+  tags: ['dica', 'ajuda', 'hover', 'balão', 'descrição', 'overlay'],
+  sizes: ['sm', 'md', 'lg'],
+  tokens: [
+    {
+      name: 'tooltip-bg',
+      label: 'Cor de fundo',
+      type: 'color',
+      fallback: '--evo-color-on-surface',
+      hint: 'Invertido face à página: escuro no tema claro e vice-versa.',
+    },
+    {
+      name: 'tooltip-fg',
+      label: 'Cor do texto',
+      type: 'color',
+      fallback: '--evo-color-surface',
+    },
+    {
+      name: 'tooltip-border-color',
+      label: 'Cor da borda',
+      type: 'color',
+      fallback: '--evo-tooltip-bg',
+      hint: 'Por omissão igual ao fundo (invisível).',
+    },
+    {
+      name: 'tooltip-radius',
+      label: 'Raio',
+      type: 'length',
+      min: 0,
+      max: 24,
+      unit: 'px',
+      fallback: '--evo-radius-md',
+    },
+    {
+      name: 'tooltip-padding-block',
+      label: 'Espaço interior (vertical)',
+      type: 'length',
+      min: 0,
+      max: 24,
+      unit: 'px',
+      fallback: '--evo-space-xs',
+    },
+    {
+      name: 'tooltip-padding-inline',
+      label: 'Espaço interior (horizontal)',
+      type: 'length',
+      min: 0,
+      max: 32,
+      unit: 'px',
+      fallback: '--evo-space-sm',
+    },
+    {
+      name: 'tooltip-max-width',
+      label: 'Largura máxima',
+      type: 'length',
+      min: 80,
+      max: 600,
+      unit: 'px',
+      hint: '320px por omissão. O texto quebra ao chegar aqui.',
+    },
+    {
+      name: 'tooltip-offset',
+      label: 'Folga ao gatilho',
+      type: 'length',
+      min: 0,
+      max: 40,
+      unit: 'px',
+      hint: '10px por omissão. Também é a zona onde o rato pode passar do gatilho para o painel.',
+    },
+    {
+      name: 'tooltip-font-size',
+      label: 'Tamanho do texto',
+      type: 'length',
+      min: 10,
+      max: 24,
+      unit: 'px',
+      fallback: '--evo-font-size-sm',
+      hint: 'Os tamanhos sm e lg escalam a partir deste valor.',
+    },
+    {
+      name: 'tooltip-font-weight',
+      label: 'Peso do texto',
+      type: 'number',
+      min: 100,
+      max: 900,
+      step: 100,
+      hint: '400 por omissão.',
+    },
+    {
+      name: 'tooltip-line-height',
+      label: 'Altura da linha',
+      type: 'number',
+      min: 1,
+      max: 2.5,
+      step: 0.1,
+      hint: '1.4 por omissão.',
+    },
+    {
+      name: 'tooltip-shadow',
+      label: 'Sombra',
+      type: 'shadow',
+      fallback: '--evo-elevation-2',
+    },
+    {
+      name: 'tooltip-arrow-size',
+      label: 'Tamanho da seta',
+      type: 'length',
+      min: 4,
+      max: 20,
+      unit: 'px',
+      hint: '8px por omissão. Só com `evoTooltipArrow`.',
+    },
+    {
+      name: 'tooltip-z-index',
+      label: 'z-index',
+      type: 'number',
+      min: 0,
+      max: 10000,
+      step: 50,
+      hint: '1500 por omissão. Aplica-se ao painel, dentro do contentor de overlays (que o põe acima do resto da página).',
+    },
+  ],
+};

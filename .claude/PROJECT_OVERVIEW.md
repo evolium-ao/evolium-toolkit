@@ -4,21 +4,35 @@ O que existe, onde vive, e como os dados fluem entre as peças. Para o
 _porquê_ de cada decisão, ver `docs/architecture.md` — este documento é só o
 mapa; esse é a justificação.
 
-## O pacote: um workspace, seis entry points
+_Estado em 2026-11-18: versão publicada **0.3.6**, com `EvoCheckbox`, `EvoRadio`,
+`EvoTooltip`, `EvoDatePicker` (+ `mask` no `EvoTextField`) e `EvoToast` já no repositório, por publicar. Para o que falta, ver `ROADMAP.md`._
+
+_Publicação (desde 2026-12-03): **npm público**, scope `@evolium-kit`, licença Apache-2.0,
+sem token para instalar. O repositório GitHub é `evolium-ao/evolium-toolkit`. Até à 0.3.6
+publicava-se no GitHub Packages._
+
+## O pacote: um workspace, sete entry points
 
 ```
 @evolium-kit/toolkit
 ├── /core        tipos, tokens de DI, EvoTokensDirective, EvoComponentMeta
 ├── /theme       EvoThemeStore, provideEvoTheme(), persistência, exportador
-├── /components  EvoButton, EvoInput, EvoField, EvoCard, EvoBadge
+├── /components  20 componentes: EvoButton, EvoInput, EvoField, EvoCard, EvoBadge,
+│                EvoSwitch, EvoCheckbox, EvoRadio, EvoTextField (com `mask`), EvoSelect,
+│                EvoDatePicker, EvoModal, EvoDrawer, EvoDataTable, EvoPagination,
+│                EvoMenu, EvoTabs, EvoProgressBar, EvoTooltip, EvoToast
 ├── /layouts     EvoAuthShell, EvoDashboardShell, EvoBlankShell
 ├── /pages       páginas de auth, EvoNotFoundPage, Theme Studio
-└── /services    kernel de plugins, authPlugin(), guards
+├── /services    kernel de plugins, authPlugin(), guards
+└── /crud        crudPlugin(), injectCrudResource/Controller/Page/Form, hooks
+                 (toasts, soft-delete, invalidate) — sobre TanStack Query
 ```
 
 Cada entry point é uma pasta em `projects/toolkit/<nome>/` com o seu próprio
 `public-api.ts`. As dependências entre eles só apontam para baixo — ver a
-tabela em `docs/architecture.md`.
+tabela em `docs/architecture.md`. O `/crud` fica acima de `/services` e
+`/components` (usa o kernel e os modais); `@tanstack/angular-query-experimental`
+é peer **opcional**, só necessário a quem importa este entry point.
 
 ```
 projects/toolkit/
@@ -36,7 +50,10 @@ projects/toolkit/
 │   ├── persistence/             memory | localStorage | http
 │   └── export/theme-exporter.ts exporta evolium-theme.css + .json
 ├── components/src/lib/
-│   ├── button/ input/ card/ …   um directório por componente (+ .preview.ts, README.md)
+│   ├── button/ input/ card/ …   um directório por componente (+ .preview.ts, README.md):
+│   │                            badge, button, card, checkbox, data-table, date-picker, drawer,
+│   │                            form-field, input, menu, modal, pagination, progress-bar, radio,
+│   │                            select, switch, tabs, text-field (+ text-field.mask.ts), toast, tooltip
 │   ├── generated/               GERADO (gitignored): registo + READMEs em HTML
 │   └── provide-components.ts    provideEvoComponents() — regista no Studio
 ├── layouts/src/lib/
@@ -49,6 +66,11 @@ projects/toolkit/
 │   ├── kernel/                  types, registry, bootstrap, provide-evo-services
 │   │   └── http/                endpoint(), EvoHttp, evoDispatchInterceptor
 │   └── plugins/auth/             authPlugin(), guards, interceptor
+├── crud/src/lib/
+│   ├── crud.plugin.ts           crudPlugin()
+│   ├── crud.types.ts, crud.adapters.ts, crud.hooks.ts, form-errors.ts
+│   ├── inject-crud-resource/controller/page/form.ts
+│   └── hooks/                   crud-toasts, crud-soft-delete, crud-invalidate
 ├── schematics/
 │   ├── ng-add/                  instala + configura um projecto consumidor
 │   ├── generators/               page, layout, ui-component, resource-plugin
@@ -143,8 +165,16 @@ src/app/
 ├── facturas.plugin.ts       plugin ESCRITO FORA da toolkit — prova o kernel
 ├── playground/               orquestrador + uma pasta por componente (<nome>/<nome>-demo.*),
 │                             theme/, services/ e shared/demo.css
-└── painel/                   dashboard real: painel.ts, painel-shell.ts
+├── painel/                   dashboard real: painel.ts, painel-shell.ts
+├── component-models/         modelos de outros projectos AINDA POR MIGRAR (entrada da
+└── service-models/           skill /migrar-recurso) — excluídos do tsconfig.app.json
 ```
+
+O `app.ts` monta também o `<evo-progress-bar mode="router">` ao lado do
+`<router-outlet>`.
+
+O registo do que já foi migrado/criado, com as decisões e o que ficou por
+exercitar em cada recurso, vive em `projects/toolkit/RESOURCE-MIGRATE.md`.
 
 Credenciais do mock: `ana@evolium.ao` / `1234`. Rotas: `/`, `/auth/login`,
 `/painel` (atrás do guard), `/_evo/theme`.
@@ -155,7 +185,10 @@ Credenciais do mock: `ana@evolium.ao` / `1234`. Rotas: `/`, `/auth/login`,
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `generate-component-registry.mjs` | descobre os componentes pelas pastas (`<nome>.tokens.ts`), junta `.preview.ts` e o `README.md` convertido em HTML, e escreve `components/src/lib/generated/`; corre antes de `build:lib`/`test:lib` |
 | `copy-schematic-assets.mjs`       | copia `files/`, `collection.json`, `schema.json` para `dist/toolkit/schematics/`; escreve `package.json` com `type: commonjs`; corrige o `.npmignore` gerado pelo ng-packagr                        |
-| `verify-dist.mjs`                 | confirma que o artefacto tem os 6 entry points, as 3 folhas de estilo, os `exports` e os schematics — corre no CI a cada PR                                                                         |
+| `new.mjs`                         | `npm run new:component/layout/page/plugin` — gera o esqueleto de um recurso novo (o `ng g …:ui-component` só resolve em projectos consumidores)                                                    |
+| `generate-agents-md.mjs` + `agents-md-lib.mjs` | gera o `AGENTS.md` do pacote (`npm run gen:agents`, corre dentro do `build:lib`) — ver `docs/ai-context.md`                                                                            |
+| `publicar.mjs` + `publicar-lib.mjs` | pipeline local da skill `/publicar` (valida, versão, commit `chore(release)`, tag); a publicação em si é só pelo GitHub Actions                                                                   |
+| `verify-dist.mjs`                 | confirma que o artefacto tem os 7 entry points, as 3 folhas de estilo, os `exports`, os schematics, o `LICENSE` e o `publishConfig` do npm público (`access: public`, `repository.url` certo para a provenance) — corre no CI a cada PR |
 | `verify-install.mjs`              | `npm pack` → `ng new` num tmp dir → `npm install` do tarball → `ng add` → `ng build`. O único teste que exercita a instalação real                                                                  |
 
 ## Bugs já resolvidos (contexto, não acção)
@@ -205,3 +238,52 @@ Estes já estão corrigidos — registados aqui para quem tocar de novo nestas
     ponta: `npm pack` do build corrigido → `npm install` → `ng generate
 @evolium-kit/toolkit:ng-add` → inspecção byte-a-byte do `app.config.ts`
     gerado.
+11. **Bugs que o jsdom não mostra, só o browser** (nos componentes da 0.3.x;
+    detalhe nas notas de cada um em `projects/toolkit/RESOURCE-MIGRATE.md`).
+    Moral: a regra "só está terminado depois de exercitado no playground" não
+    é formalidade.
+    - `EvoDrawer`: `block-size/inline-size: 100%` no eixo fixo não resolviam
+      (o pane do CDK não tem altura definida) → `100dvh`/`100vw`; e o botão ×
+      antes do corpo roubava o foco inicial ao primeiro campo → vai depois do
+      rodapé.
+    - `EvoMenu`: o Escape de um menu dentro de um `evo-modal` fechava também o
+      modal (o despachante de teclado do CDK entrega-o ao `Dialog`) → ouvinte
+      no `.cdk-overlay-pane`.
+    - `EvoTabs`: `NG0950` ao ler um input obrigatório de um `EvoTab` acabado de
+      criar (com `[tabs]`); e a 1.ª tecla após um clique não fazia nada porque
+      o `FocusKeyManager` sincronizava num efeito assíncrono → o clique passou a
+      chamar `setActiveItem` de forma síncrona, delegado em `EvoTabList`.
+    - `EvoDataTable`: 3 problemas de layout/cascata só visíveis no browser.
+    - `EvoCheckbox`/`EvoRadio`: o tema por omissão tem `--evo-focus-ring-width: 0px`,
+      por isso copiar a regra de foco do `EvoSwitch`
+      (`outline: var(--evo-focus-ring-width) solid …`) dá um anel de **0px** — só se vê
+      no browser. Os dois usam `max(var(--evo-focus-ring-width), 2px)`.
+    - `EvoTooltip`: o CSS do CDK (`.cdk-overlay-pane { z-index }`) está fora de qualquer
+      `@layer` e vence a uma regra em camada — o token `--evo-tooltip-z-index` é aplicado
+      em linha no pane; e o `FocusMonitor` toma um `mousedown` com `buttons`/`detail` a
+      zero por um falso clique de leitor de ecrã (nos testes, simular com `buttons: 1`).
+    - `EvoDatePicker`: escolher um mês/ano com o rato fechava o painel. O botão clicado era
+      destruído ao trocar de vista, e o Chrome dispara um `focusout` **sem `relatedTarget` e com o
+      alvo ainda ligado ao DOM** (`isConnected` é `true`) antes de o tirar — o jsdom não o
+      dispara. Um fecho por "o foco saiu" tem de esperar um tick e ver se o alvo desapareceu.
+      Regra: **nenhuma vista de um componente foi verificada só pela vista de dias** — percorrer
+      cada vista no browser com cliques reais.
+    - `EvoDatePicker`/`mask`: o `[value]` de um componente-filho só se re-aplica se o valor
+      ligado **mudou desde o último ciclo de detecção** — um `reset()` a meio de uma escrita
+      sem ciclo no meio não repunha o texto (nos testes, `detectChanges()` entre a escrita e o
+      `reset()`). E um texto **a meio** emite `null`: se o texto fosse um `linkedSignal` do
+      valor, o `null` apagava o que o utilizador escrevia — o texto só se re-deriva do valor
+      quando este muda **de fora** (lembra-se `ultimoEmitido`).
+    - `EvoToast`: **os overlays do CDK 21 são `popover="manual"`, ou seja, vivem no *top layer*
+      do navegador, onde manda a ordem de `showPopover()` e não o `z-index`.** Um modal aberto
+      depois do contentor dos toasts ficava por cima deles (escurecia-os e apanhava os cliques;
+      `elementsFromPoint` devolvia o fundo do modal) — o jsdom não tem top layer. O `z-index: 1600`
+      ficava sem efeito. Correcção: re-promover o contentor (`hidePopover`, mover para o fim,
+      `showPopover`) quando entra um overlay **com fundo** depois dele. Isto vale para qualquer
+      overlay que tenha de ficar sempre por cima. Corolário para o `EvoTooltip` e afins: o
+      `z-index` em linha só ordena overlays que não estejam no top layer.
+12. **Destino correcto de um recurso "serviço" que desenha UI.** `EvoModal` e
+    `EvoDrawer` foram pedidos como serviços, mas `services` só pode importar de
+    `core` (regra 1) → vivem em `components`, com um serviço (`EvoModalService`,
+    `EvoDrawerService`) ao lado. Pela mesma razão a fonte assíncrona da tabela
+    (`EvoDataTableSource`) está em `components`, não em `crud`.

@@ -1,0 +1,113 @@
+<evo-card>
+  <h2 slot="title">Radio</h2>
+  <p class="muted">
+    <code>&lt;input type="radio"&gt;</code> nativos com o mesmo <code>name</code> por grupo: as
+    setas escolhem, Tab sai do grupo.
+  </p>
+
+  <h3>Básico</h3>
+  <div class="row row--fields">
+    <evo-radio-group id="rd-basico" [(value)]="basico" label="Letra">
+      <evo-radio value="a">A</evo-radio>
+      <evo-radio value="b" hint="Escolhida por omissão">B</evo-radio>
+      <evo-radio value="c">C</evo-radio>
+    </evo-radio-group>
+    <span class="muted" id="rd-basico-estado">value = {{ basico() }}</span>
+  </div>
+
+  <h3>Horizontal, e outro grupo independente</h3>
+  <div class="row row--fields">
+    <evo-radio-group
+      id="rd-horizontal"
+      [(value)]="horizontal"
+      label="Orientação"
+      orientation="horizontal"
+    >
+      <evo-radio value="x">X</evo-radio>
+      <evo-radio value="y">Y</evo-radio>
+      <evo-radio value="z">Z</evo-radio>
+    </evo-radio-group>
+    <span class="muted" id="rd-horizontal-estado">value = {{ horizontal() }}</span>
+  </div>
+
+  <h3>Tamanhos</h3>
+  <div class="row row--fields">
+    @for (t of ['sm', 'md', 'lg']; track t) {
+      <evo-radio-group [size]="t" [value]="'a'" [ariaLabel]="'Tamanho ' + t">
+        <evo-radio value="a">{{ t }} — A</evo-radio>
+        <evo-radio value="b">{{ t }} — B</evo-radio>
+      </evo-radio-group>
+    }
+  </div>
+
+  <h3>Por dados (números chegam como números)</h3>
+  <div class="row row--fields">
+    <evo-radio-group id="rd-dados" [(value)]="duracao" [options]="meses" label="Duração" />
+    <span class="muted" id="rd-dados-estado"
+      >value = {{ duracao() }} ({{ duracao() === null ? '—' : 'number' }})</span
+    >
+  </div>
+
+  <h3>Objectos com compareWith</h3>
+  <div class="row row--fields">
+    <evo-radio-group id="rd-objectos" [(value)]="plano" [compareWith]="mesmoId" label="Plano">
+      @for (p of planos; track p.id) {
+        <evo-radio [value]="p">{{ p.nome }}</evo-radio>
+      }
+    </evo-radio-group>
+    <span class="muted" id="rd-objectos-estado">plano = {{ plano()?.nome }}</span>
+  </div>
+
+  <h3>Cartões</h3>
+  <evo-radio-group id="rd-cartao" [(value)]="cartao" label="Escalão" card orientation="horizontal">
+    <evo-radio value="free" hint="Para experimentar">Grátis</evo-radio>
+    <evo-radio value="pro" hint="Para equipas pequenas">Pro</evo-radio>
+    <evo-radio value="ent" hint="Sem limites">Empresa</evo-radio>
+  </evo-radio-group>
+  <span class="muted" id="rd-cartao-estado">value = {{ cartao() }}</span>
+
+  <h3>Desactivado e só de leitura</h3>
+  <div class="row row--fields">
+    <evo-radio-group id="rd-desactivado" [value]="'a'" disabled ariaLabel="Desactivado">
+      <evo-radio value="a">A</evo-radio>
+      <evo-radio value="b">B</evo-radio>
+    </evo-radio-group>
+    <evo-radio-group id="rd-leitura" [value]="'a'" readonly ariaLabel="Só de leitura">
+      <evo-radio value="a">A (lida)</evo-radio>
+      <evo-radio value="b">B</evo-radio>
+    </evo-radio-group>
+  </div>
+
+  <h3>Num formulário (obrigatório, erro)</h3>
+  <form [formGroup]="formulario" (ngSubmit)="enviar()" class="form-demo" id="rd-form" novalidate>
+    <evo-radio-group
+      formControlName="pagamento"
+      [options]="formas"
+      label="Pagamento"
+      hint="Escolha uma forma."
+    />
+    <div class="row">
+      <button evoButton type="submit">Enviar</button>
+      <span class="muted" id="rd-form-estado">{{ enviado() }}</span>
+    </div>
+  </form>
+
+  <h3>Tokens</h3>
+  <div class="row row--fields">
+    <evo-radio-group
+      id="rd-token-instancia"
+      [value]="'a'"
+      ariaLabel="Tokens"
+      [evoTokens]="{ 'radio-bg-checked': '#0d9488', 'radio-size': '28px', 'radio-dot-size': '50%' }"
+    >
+      <evo-radio value="a">Verde, 28px</evo-radio>
+      <evo-radio value="b">Outra</evo-radio>
+    </evo-radio-group>
+    <section [evoTokens]="{ 'checkbox-bg-checked': '#7c3aed' }" id="rd-token-checkbox">
+      <evo-radio-group [value]="'a'" ariaLabel="Herda do checkbox">
+        <evo-radio value="a">Herda o roxo do checkbox</evo-radio>
+        <evo-radio value="b">Outra</evo-radio>
+      </evo-radio-group>
+    </section>
+  </div>
+</evo-card>

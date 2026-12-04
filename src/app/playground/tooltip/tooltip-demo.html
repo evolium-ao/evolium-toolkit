@@ -1,0 +1,193 @@
+<evo-card>
+  <h2 slot="title">Tooltip</h2>
+  <p class="muted">
+    Abre com o rato e com Tab (não com um clique); Escape fecha. Por omissão
+    <strong>descreve</strong> (<code>aria-describedby</code>); <code>evoTooltipLabel</code> usa-o
+    como nome.
+  </p>
+
+  <h3>Básico, tamanhos e seta</h3>
+  <div class="row row--fields">
+    <button evoButton id="tt-basico" evoTooltip="Guarda as alterações">Guardar</button>
+    @for (t of ['sm', 'md', 'lg']; track t) {
+      <button
+        evoButton
+        variant="outline"
+        [evoTooltip]="'Tamanho ' + t"
+        [evoTooltipSize]="t"
+        evoTooltipArrow
+      >
+        {{ t }}
+      </button>
+    }
+  </div>
+
+  <h3>Os 12 placements (com seta)</h3>
+  <div class="row row--fields" id="tt-placements" style="padding: 3rem 6rem">
+    @for (p of placements; track p) {
+      <button
+        evoButton
+        variant="ghost"
+        size="sm"
+        [evoTooltip]="p"
+        [evoTooltipPlacement]="p"
+        evoTooltipArrow
+      >
+        {{ p }}
+      </button>
+    }
+  </div>
+
+  <h3>Conteúdo rico (ng-template)</h3>
+  <div class="row row--fields">
+    <button
+      evoButton
+      variant="outline"
+      id="tt-rico"
+      [evoTooltip]="detalhe"
+      evoTooltipPlacement="right-start"
+    >
+      NIF
+    </button>
+    <ng-template #detalhe><strong>NIF</strong><br />9 dígitos, sem espaços.</ng-template>
+  </div>
+
+  <h3>Só ícone: evoTooltipLabel dá o nome; sem a opção, descreve</h3>
+  <div class="row row--fields">
+    <button evoButton variant="outline" id="tt-icone" evoTooltip="Apagar" evoTooltipLabel>
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+      </svg>
+    </button>
+    <button evoButton variant="outline" id="tt-texto" evoTooltip="Descrição, não nome">
+      Com texto visível
+    </button>
+  </div>
+
+  <h3>Atrasos e seguir o cursor</h3>
+  <div class="row row--fields">
+    <button
+      evoButton
+      variant="outline"
+      id="tt-atraso"
+      evoTooltip="Demorei a aparecer"
+      [evoTooltipEnterDelay]="800"
+    >
+      enterDelay 800ms
+    </button>
+    <button
+      evoButton
+      variant="outline"
+      id="tt-sair"
+      evoTooltip="Fico mais um bocado"
+      [evoTooltipLeaveDelay]="1000"
+    >
+      leaveDelay 1000ms
+    </button>
+    <button
+      evoButton
+      variant="outline"
+      id="tt-cursor"
+      evoTooltip="Sigo o cursor"
+      evoTooltipFollowCursor
+      style="padding-inline: 4rem"
+    >
+      Passe o rato por aqui
+    </button>
+  </div>
+
+  <h3>Controlado e elemento desactivado</h3>
+  <div class="row row--fields">
+    <button evoButton variant="outline" id="tt-alternar" (click)="controlado.set(!controlado())">
+      {{ controlado() ? 'Fechar' : 'Abrir' }} o tooltip
+    </button>
+    <span
+      id="tt-controlado"
+      evoTooltip="Aberto por código"
+      [(evoTooltipOpen)]="controlado"
+      evoTooltipPlacement="right"
+    >
+      alvo
+    </span>
+    <span class="muted" id="tt-controlado-estado">open = {{ controlado() }}</span>
+    <span id="tt-desactivado" evoTooltip="Porque está desactivado" evoTooltipArrow>
+      <button evoButton disabled>Desactivado</button>
+    </span>
+  </div>
+
+  <h3>Tokens</h3>
+  <div class="row row--fields">
+    <button
+      evoButton
+      variant="outline"
+      id="tt-token-instancia"
+      evoTooltip="Verde e redondo"
+      evoTooltipArrow
+      [evoTokens]="{
+        'tooltip-bg': '#0d9488',
+        'tooltip-fg': '#ffffff',
+        'tooltip-radius': '999px',
+        'tooltip-padding-inline': '16px',
+        'tooltip-z-index': '2500',
+      }"
+    >
+      Só este
+    </button>
+    <section
+      [evoTokens]="{
+        'tooltip-bg': '#7c3aed',
+        'tooltip-fg': '#ffffff',
+        'tooltip-max-width': '160px',
+      }"
+    >
+      <button
+        evoButton
+        variant="outline"
+        id="tt-token-subarvore"
+        evoTooltip="Subárvore roxa, com um texto comprido que quebra a 160px"
+      >
+        Subárvore
+      </button>
+    </section>
+  </div>
+
+  <h3>Junto à borda (vira) e dentro de um modal (Escape)</h3>
+  <div class="row row--fields">
+    <button evoButton variant="outline" id="tt-alternar-borda" (click)="borda.set(!borda())">
+      {{ borda() ? 'Esconder' : 'Mostrar' }} o botão colado ao fundo da janela
+    </button>
+    @if (borda()) {
+      <button
+        evoButton
+        variant="outline"
+        id="tt-borda"
+        evoTooltip="Virei para cima junto ao fundo"
+        evoTooltipArrow
+        style="position: fixed; inset-block-end: 4px; inset-inline-start: 50%"
+      >
+        Junto ao fundo
+      </button>
+    }
+    <button evoButton variant="outline" id="tt-abrir-modal" (click)="aberto.set(true)">
+      Abrir modal
+    </button>
+  </div>
+  <evo-modal [(open)]="aberto" heading="Dentro de um modal">
+    <p>
+      <button evoButton id="tt-no-modal" evoTooltip="Escape fecha só o tooltip" evoTooltipArrow>
+        Foque-me com Tab
+      </button>
+    </p>
+    <div slot="footer">
+      <button evoButton (click)="aberto.set(false)">Fechar</button>
+    </div>
+  </evo-modal>
+</evo-card>

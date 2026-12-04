@@ -34,7 +34,9 @@ Um link por componente: o README da pasta quando existe, senão a própria pasta
 | `EvoBadge`       | [`src/lib/badge/`](src/lib/badge/)                                 |
 | `EvoButton`      | [`src/lib/button/`](src/lib/button/)                               |
 | `EvoCard`        | [`src/lib/card/`](src/lib/card/)                                   |
+| `EvoCheckbox`    | [`src/lib/checkbox/README.md`](src/lib/checkbox/README.md)         |
 | `EvoDataTable`   | [`src/lib/data-table/README.md`](src/lib/data-table/README.md)     |
+| `EvoDatePicker`  | [`src/lib/date-picker/README.md`](src/lib/date-picker/README.md)   |
 | `EvoDrawer`      | [`src/lib/drawer/README.md`](src/lib/drawer/README.md)             |
 | `EvoField`       | [`src/lib/input/`](src/lib/input/)                                 |
 | `EvoInput`       | [`src/lib/input/`](src/lib/input/)                                 |
@@ -42,30 +44,38 @@ Um link por componente: o README da pasta quando existe, senão a própria pasta
 | `EvoModal`       | [`src/lib/modal/README.md`](src/lib/modal/README.md)               |
 | `EvoPagination`  | [`src/lib/pagination/README.md`](src/lib/pagination/README.md)     |
 | `EvoProgressBar` | [`src/lib/progress-bar/README.md`](src/lib/progress-bar/README.md) |
+| `EvoRadio`       | [`src/lib/radio/README.md`](src/lib/radio/README.md)               |
 | `EvoSelect`      | [`src/lib/select/README.md`](src/lib/select/README.md)             |
 | `EvoSwitch`      | [`src/lib/switch/README.md`](src/lib/switch/README.md)             |
 | `EvoTabs`        | [`src/lib/tabs/README.md`](src/lib/tabs/README.md)                 |
 | `EvoTextField`   | [`src/lib/text-field/README.md`](src/lib/text-field/README.md)     |
+| `EvoToast`       | [`src/lib/toast/README.md`](src/lib/toast/README.md)               |
+| `EvoTooltip`     | [`src/lib/tooltip/README.md`](src/lib/tooltip/README.md)           |
 
 ### Componentes disponíveis
 
-| Componente       | Selector                                                    | Variantes                                      | Tamanhos             |
-| ---------------- | ----------------------------------------------------------- | ---------------------------------------------- | -------------------- |
-| `EvoButton`      | `button[evoButton]`, `a[evoButton]`                         | solid, ghost, outline, danger                  | sm, md, lg           |
-| `EvoInput`       | `input[evoInput]`, `textarea[evoInput]`, `select[evoInput]` | —                                              | sm, md, lg           |
-| `EvoField`       | `evo-field`                                                 | —                                              | —                    |
-| `EvoCard`        | `evo-card`                                                  | plain, sunken, outlined                        | —                    |
-| `EvoBadge`       | `evo-badge`                                                 | neutral, primary, success, warning, danger     | —                    |
-| `EvoSwitch`      | `evo-switch`                                                | —                                              | —                    |
-| `EvoTextField`   | `evo-text-field`                                            | —                                              | sm, md, lg           |
-| `EvoSelect`      | `evo-select`                                                | —                                              | sm, md, lg           |
-| `EvoModal`       | `evo-modal` + `EvoModalService`                             | tons: success, danger, warning, info, question | sm, md, lg, xl, full |
-| `EvoDrawer`      | `evo-drawer` + `EvoDrawerService`                           | posições: left, right, top, bottom             | sm, md, lg, full     |
-| `EvoMenu`        | `evo-menu` + `[evoMenuTriggerFor]`                          | —                                              | sm, md, lg           |
-| `EvoDataTable`   | `evo-data-table`                                            | —                                              | sm, md, lg           |
-| `EvoPagination`  | `evo-pagination`                                            | —                                              | sm, md, lg           |
-| `EvoProgressBar` | `evo-progress-bar`                                          | modos: manual, router                          | —                    |
-| `EvoTabs`        | `evo-tabs` + `evo-tab-list` + `evoTab` + `evo-tab-panel`    | —                                              | sm, md, lg           |
+| Componente       | Selector                                                    | Variantes                                                | Tamanhos             |
+| ---------------- | ----------------------------------------------------------- | -------------------------------------------------------- | -------------------- |
+| `EvoButton`      | `button[evoButton]`, `a[evoButton]`                         | solid, ghost, outline, danger                            | sm, md, lg           |
+| `EvoInput`       | `input[evoInput]`, `textarea[evoInput]`, `select[evoInput]` | —                                                        | sm, md, lg           |
+| `EvoField`       | `evo-field`                                                 | —                                                        | —                    |
+| `EvoCard`        | `evo-card`                                                  | plain, sunken, outlined                                  | —                    |
+| `EvoBadge`       | `evo-badge`                                                 | neutral, primary, success, warning, danger               | —                    |
+| `EvoSwitch`      | `evo-switch`                                                | —                                                        | —                    |
+| `EvoTextField`   | `evo-text-field`                                            | —                                                        | sm, md, lg           |
+| `EvoSelect`      | `evo-select`                                                | —                                                        | sm, md, lg           |
+| `EvoModal`       | `evo-modal` + `EvoModalService`                             | tons: success, danger, warning, info, question           | sm, md, lg, xl, full |
+| `EvoDrawer`      | `evo-drawer` + `EvoDrawerService`                           | posições: left, right, top, bottom                       | sm, md, lg, full     |
+| `EvoMenu`        | `evo-menu` + `[evoMenuTriggerFor]`                          | —                                                        | sm, md, lg           |
+| `EvoDataTable`   | `evo-data-table`                                            | —                                                        | sm, md, lg           |
+| `EvoPagination`  | `evo-pagination`                                            | —                                                        | sm, md, lg           |
+| `EvoProgressBar` | `evo-progress-bar`                                          | modos: manual, router                                    | —                    |
+| `EvoTabs`        | `evo-tabs` + `evo-tab-list` + `evoTab` + `evo-tab-panel`    | —                                                        | sm, md, lg           |
+| `EvoCheckbox`    | `evo-checkbox`                                              | —                                                        | sm, md, lg           |
+| `EvoDatePicker`  | `evo-date-picker`                                           | —                                                        | sm, md, lg           |
+| `EvoRadio`       | `evo-radio-group` + `evo-radio`                             | orientação: vertical, horizontal; `card`                 | sm, md, lg           |
+| `EvoTooltip`     | `[evoTooltip]`                                              | 12 posições (`evoTooltipPlacement`)                      | sm, md, lg           |
+| `EvoToast`       | `EvoToastService` + `evo-toast`                             | tons: success, error, warning, info, loading; 6 posições | —                    |
 
 ```html
 <button evoButton variant="danger" size="sm" [loading]="aApagar()">Eliminar</button>
@@ -318,6 +328,99 @@ reinicia a barra, mesmo a meio de outra. Em `mode="manual"` o progresso vem
 de `[value]` (0–100, `null` oculta) ou `indeterminate` (sem percentagem
 conhecida). Os tokens próprios são `--evo-progress-bar-*`. Documentação
 completa em [`src/lib/progress-bar/README.md`](src/lib/progress-bar/README.md).
+
+```html
+<evo-checkbox [(checked)]="aceito">Aceito os termos</evo-checkbox>
+<evo-checkbox formControlName="termos" hint="Pode ler os termos quando quiser."
+  >Termos</evo-checkbox
+>
+<evo-checkbox [checked]="todas()" [indeterminate]="algumas()" (checkedChange)="marcarTodas($event)">
+  Seleccionar tudo
+</evo-checkbox>
+```
+
+O `EvoCheckbox` é uma caixa de verificação sobre um `<input type="checkbox">`
+nativo (clicar no texto e Espaço alternam). Tem estado indeterminado
+(`[(indeterminate)]`, pela propriedade nativa), `readonly` a sério, ajuda
+(`hint`), erro automático do controlo depois de `touched`
+(`provideEvoCheckboxMessages()`), ícones próprios por slot e `size` sm/md/lg.
+Os tokens próprios são `--evo-checkbox-*`. Documentação completa em
+[`src/lib/checkbox/README.md`](src/lib/checkbox/README.md).
+
+```html
+<evo-radio-group [(value)]="plano" label="Plano" orientation="horizontal">
+  <evo-radio [value]="1">Mensal</evo-radio>
+  <evo-radio [value]="12" hint="Poupa 15%">Anual</evo-radio>
+</evo-radio-group>
+<evo-radio-group formControlName="pagamento" label="Pagamento" [options]="formas" card />
+```
+
+O `EvoRadio` é a escolha única: `evo-radio-group` (`role="radiogroup"`,
+`[(value)]`, CVA) com `<evo-radio>` projectados ou `[options]` por dados. O
+valor é de qualquer tipo (números chegam ao formulário como números) com
+`compareWith`; as opções são `<input type="radio">` nativos com um `name` único
+por grupo, por isso as setas, a selecção e o Tab vêm do navegador. Tem
+horizontal, `card` (cartão clicável), `readonly`, erro e ajuda. Os tokens
+próprios são `--evo-radio-*`, que herdam dos `--evo-checkbox-*`. Documentação
+completa em [`src/lib/radio/README.md`](src/lib/radio/README.md).
+
+```html
+<evo-date-picker [(value)]="ate" label="Até à data" clearable />
+<evo-date-picker
+  formControlName="entrega"
+  label="Entrega"
+  min="2026-11-05"
+  [isDateDisabled]="fimDeSemana"
+/>
+<evo-text-field formControlName="telefone" label="Telefone" type="tel" mask="(000) 000 000" />
+```
+
+O `EvoDatePicker` é um campo de data com **máscara** (`dd/MM/yyyy`, configurável por
+`format`) e um calendário em popover com as vistas dia → mês → ano. Compõe o
+`EvoTextField` (etiqueta, ajuda, erro, `clearable`) e o `EvoButton`. O valor é uma
+**string ISO** (`'2026-11-20'`) ou `null`; texto a meio, impossível ou fora de
+`min`/`max`/`isDateDisabled` dá `null` e um erro de validação no controlo
+(`evoDate…`). Teclado completo (↓ abre; setas movem o dia, PageUp/PageDown o mês),
+ARIA de `dialog`/`grid`, e o Enter nunca submete o formulário. A máscara é o novo
+input `mask` do `EvoTextField` (`0` dígito, `A` letra, `*` alfanumérico; o `value` é o
+texto já mascarado). Os tokens próprios são `--evo-date-picker-*`. Documentação
+completa em [`src/lib/date-picker/README.md`](src/lib/date-picker/README.md) e
+[`src/lib/text-field/README.md`](src/lib/text-field/README.md) ("Máscara").
+
+```html
+<button evoButton evoTooltip="Guarda as alterações">Guardar</button>
+<button evoButton evoTooltip="Apagar" evoTooltipLabel><svg aria-hidden="true">…</svg></button>
+<span [evoTooltip]="detalhe" evoTooltipPlacement="right-start" evoTooltipArrow>NIF</span>
+```
+
+O `EvoTooltip` é uma directiva (`[evoTooltip]`) que põe uma dica num overlay do
+CDK: texto ou `<ng-template>`, 12 posições (vira junto à borda), seta,
+atrasos, `followCursor` e `[(evoTooltipOpen)]`. Abre com o rato e com o foco
+de **teclado**; Escape fecha só o tooltip, mesmo dentro de um modal. Por
+omissão **descreve** (`aria-describedby`); `evoTooltipLabel` usa o texto como
+nome, só para elementos sem texto visível. Os tokens próprios são
+`--evo-tooltip-*`. Documentação completa em
+[`src/lib/tooltip/README.md`](src/lib/tooltip/README.md).
+
+```ts
+const toasts = inject(EvoToastService);
+
+toasts.success('Registo guardado.');
+toasts.info('Registo apagado.', { action: { label: 'Desfazer', handler: () => repor() } });
+toasts.error('Não foi possível guardar.', { description: 'Verifique a ligação.' });
+await toasts.promise(api.enviar(), { loading: 'A enviar…', success: 'Enviado.', error: 'Falhou.' });
+```
+
+O `EvoToast` é uma notificação que não bloqueia a página, aberta por código com o
+`EvoToastService` (não precisa de provider). Tem tons com ícone próprio, descrição,
+**acção** ("Desfazer"), ×, barra de tempo, conteúdo rico por `<ng-template>`,
+**actualização por `id`** e `promise()`. Mostra 3 por posição (6 posições) e o resto
+espera em fila. O tempo pára com o rato, o foco e o separador escondido; erros e esperas
+não fecham sozinhos. É anunciado por `LiveAnnouncer` (`assertive` no erro) e fica por
+cima dos modais. Os `[evoTokens]` dos ancestrais **não** lhe chegam (vive no fim do
+`<body>`): personaliza-se em `:root` ou por `provideEvoToasts({ tokens })`; os tokens
+próprios são `--evo-toast-*`. Documentação completa em
+[`src/lib/toast/README.md`](src/lib/toast/README.md).
 
 `EvoButton` e `EvoInput` aplicam-se a elementos nativos em vez de os embrulhar:
 mantêm semântica, foco, validação nativa, `formControlName` e o preenchimento

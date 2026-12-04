@@ -370,8 +370,10 @@ tem a sua entrada em **Básicos → Pagination**.
 - `<table>` nativo com `<caption>` (do `caption`) ou `aria-label`.
 - **Ordenação:** o cabeçalho é um `<button>`; o `<th>` leva `aria-sort`
   (`ascending`/`descending`, `none` nas ordenáveis sem ordem).
-- **Selecção:** caixas nativas com nome ("Seleccionar linha", "Seleccionar
-  todas as linhas da página"); a do cabeçalho fica `indeterminate` com parte.
+- **Selecção:** `evo-checkbox` (tamanho `sm`, sobre um `<input type="checkbox">`
+  nativo) com nome ("Seleccionar linha", "Seleccionar todas as linhas da
+  página"); a do cabeçalho fica indeterminada com parte. Herda os
+  `--evo-checkbox-*` (cor, raio…); já não há `accent-color`.
 - **Expansão:** botão com `aria-expanded` e `aria-controls` a apontar para a
   linha de detalhe.
 - **Clique na linha:** as linhas clicáveis entram na ordem de tabulação

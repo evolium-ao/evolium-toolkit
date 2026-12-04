@@ -13,7 +13,15 @@ correcção definitiva em falta) · 🟢 correcção pronta, a aguardar validaç
 
 ---
 
-## 🟡 `ng add` falha com "does not provide any `ng add` actions" — limitação do GitHub Packages, não da toolkit
+## 🟢 `ng add` falha com "does not provide any `ng add` actions" — limitação do GitHub Packages, não da toolkit
+
+> **Correcção pronta, a aguardar validação (2026-12-03):** a publicação passou
+> para o npm público (`registry.npmjs.org`), que devolve os metadados
+> completos, incluindo `schematics`. Só fica resolvido depois de um
+> `ng add @evolium-kit/toolkit` **sem token e sem `.npmrc`**, contra a
+> primeira versão publicada no npm, correr o schematic directamente. Nesse
+> momento, retirar daqui e acrescentar a "Bugs já resolvidos" no
+> `PROJECT_OVERVIEW.md`. O texto abaixo é o diagnóstico original.
 
 **Confirmado em produção** em 2026-09-24, reportado por um consumidor real a
 instalar `@evolium-kit/toolkit@0.1.0`.
@@ -58,8 +66,25 @@ de registry npm. As opções, nenhuma perfeita:
   preserve nos metadados abreviados e que possa servir de sinal alternativo
   (não confirmado que exista);
 - migrar a publicação para um registry com metadados completos (Verdaccio
-  próprio, Artifactory, ou o npm público) — mudança maior, fora de âmbito
-  sem decisão de negócio.
+  próprio, Artifactory, ou o npm público) — **escolhida em 2026-12-03: npm
+  público** (ver o aviso no topo desta entrada).
+
+---
+
+## 🔴 CI (`ci.yml`) vermelho desde a 0.3.2: `prettier --check` falha
+
+**Descoberto** em 2026-12-04, no PR #1 (npm público). O primeiro passo do
+`ci.yml` (`npx prettier --check .`) falha em todos os pushes para o `main`
+desde a `0.3.2` (2026-10-16), e por isso o build, os testes e o
+`verify-install` do CI **nunca chegam a correr**. Localmente, 174 ficheiros
+não respeitam o `.prettierrc`; não é uma questão de CRLF (o índice está todo
+em LF). O `release.yml` não corre o Prettier, por isso as publicações
+continuaram a sair.
+
+**Para corrigir:** um PR só de formatação (`npx prettier --write .`, sem
+mais alterações, para o diff ser revisível), e depois tornar o check do
+`ci.yml` obrigatório no `main` (branch protection) para não voltar a
+acumular.
 
 ---
 
@@ -157,6 +182,31 @@ fundo e o comportamento de toque funcionam como esperado em mobile.
 
 **Para corrigir:** abrir o playground com viewport reduzido (ou nas
 ferramentas de DevTools em modo responsivo) e confirmar visualmente.
+
+---
+
+## 🔴 `EvoSwitch` (e outros) sem anel de foco visível no tema por omissão
+
+**Onde:** `projects/toolkit/components/src/lib/switch/switch.css` (e qualquer
+componente com `outline: var(--evo-focus-ring-width) solid …`).
+
+**Descoberto** em 2026-11-18, ao construir o `EvoCheckbox`: o tema por omissão
+(`styles/evolium-theme.css`) tem `--evo-focus-ring-width: 0px` — os campos de
+texto usam a borda/anel próprios —, por isso uma regra que use só esse token dá
+`outline: 0px solid …`. O `EvoCheckbox`/`EvoRadio` resolveram-no com
+`max(var(--evo-focus-ring-width), 2px)`.
+
+**Confirmado também no `EvoButton`** (2026-11-18, ao construir o `EvoToast`):
+medido no Chrome, o × do toast (um `EvoButton`) com foco tem
+`outline: 0px solid`; e o CSS de `button.css:41` e de `.evo-input:focus-visible`
+(`evolium-components.css`) usa o mesmo `var(--evo-focus-ring-width)` a seco.
+**Não medido** no `EvoSwitch` e nos restantes, mas pelo CSS têm o mesmo
+problema, ou seja, nenhum indicador de foco por teclado com o tema por omissão
+(WCAG 2.4.7). O `EvoToast` herda o defeito pelos seus botões.
+
+**Para corrigir:** confirmar no browser, por componente (Tab até ao elemento e
+medir `outline-width`), e aplicar o mesmo mínimo — ou decidir se o tema deve
+passar a ter um `--evo-focus-ring-width` não nulo.
 
 ---
 

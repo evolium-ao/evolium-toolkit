@@ -38,36 +38,25 @@ contra uma API real**.
 
 ---
 
-## 🟡 Token do GitHub Packages — cada programador novo precisa do seu
+## 🟢 Token do GitHub Packages por programador — resolvido
 
-**Bloqueia:** esse programador em concreto instalar a toolkit.
-
-Não é uma credencial partilhada — o `INSTALL.md` já documenta o processo
-completo (passos 2 e 3). O que falta, por programador que entra de novo na
-equipa:
-
-1. confirmar que a conta GitHub dele está na organização `evolium-kit`;
-2. confirmar se essa organização exige SSO (o passo 2.3 do `INSTALL.md` é
-   condicional a isto, e **não está confirmado** se o SSO está activo).
-
-**Quem resolve:** quem administra a organização `evolium-kit` no GitHub —
-confirma o estado do SSO uma vez, e isso actualiza o `INSTALL.md` para
-deixar de dizer "se aplicável".
+Decidido em 2026-12-03: a toolkit passa a ser publicada no **npm público**
+(organização `evolium-kit` no npmjs.com), por isso quem instala deixa de
+precisar de token, `.npmrc` ou conta na organização do GitHub. A
+publicação usa o secret `NPM_TOKEN` do environment `release`. Por fazer:
+trocá-lo por Trusted Publishing (OIDC), ver `docs/contributing.md`.
 
 ---
 
-## 🔴 `environment: release` não existe no GitHub — precisa de ser criado
+## 🟢 `environment: release` com aprovador — resolvido
 
-**Bloqueia:** a aprovação manual antes de publicar (o workflow corre à mesma
-sem isto, só que sem o portão de aprovação).
+O environment `release` de `evolium-ao/evolium-toolkit` guarda o secret
+`NPM_TOKEN` e, desde 2026-12-04, tem **Required reviewers: `admiro-andre`**
+(`prevent_self_review: false`). Cada tag `v*.*.*` espera por aprovação em
+Actions → Review deployments antes de publicar no npm público.
 
-O `.github/workflows/release.yml` referencia `environment: release`, que
-tem de ser criado manualmente em **Settings → Environments** no
-repositório GitHub. Sem ele, o workflow não falha — mas também não pede
-aprovação a ninguém antes de publicar.
-
-**Quem resolve:** quem administra o repositório. Decisão associada: quem
-deve ser o aprovador designado desse environment?
+**Por decidir:** juntar um segundo aprovador, para os releases não
+dependerem de uma só pessoa.
 
 ---
 
@@ -108,16 +97,13 @@ omissão da Evolium.
 
 ---
 
-## 🟡 Licença do pacote: `UNLICENSED`
+## 🟢 Licença do pacote: Apache-2.0 — resolvido
 
-**Não bloqueia, é uma escolha implícita que ninguém confirmou
-explicitamente.**
+Decidido em 2026-12-03, junto com a passagem para o npm público: a licença
+passa de `UNLICENSED` a **Apache-2.0**. Foi escolhida em vez da MIT pela
+concessão explícita de patentes e por não dar direito à marca "Evolium". O
+texto oficial está em `LICENSE` (raiz) e em `projects/toolkit/LICENSE`, que
+vai no pacote (o `verify-dist.mjs` confirma).
 
-`projects/toolkit/package.json` tem `"license": "UNLICENSED"`, o que impede
-legalmente redistribuição fora da Evolium. Isto está coerente com ser
-publicado num registry privado (GitHub Packages, `access: restricted`), mas
-ninguém da Evolium confirmou explicitamente que esta é a intenção — foi a
-opção técnica mais segura por omissão.
-
-**Quem resolve:** jurídico/direcção da Evolium, se algum dia se considerar
-tornar a toolkit pública ou partilhá-la com terceiros.
+**Ainda em aberto (não bloqueia):** a linha de copyright/`NOTICE` com a
+designação legal exacta da empresa. Hoje não existe `NOTICE`.

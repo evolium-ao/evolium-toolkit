@@ -22,6 +22,7 @@ import { CdkTableModule } from '@angular/cdk/table';
 import { Observable, isObservable, take } from 'rxjs';
 import { EvoSize } from '../component-types';
 import { EvoButton } from '../button/evo-button';
+import { EvoCheckbox } from '../checkbox/evo-checkbox';
 import { EvoPagination } from '../pagination/evo-pagination';
 import { evoNormalizeSearch } from '../select/select-option';
 import { EvoTextField } from '../text-field/evo-text-field';
@@ -119,7 +120,7 @@ let proximoId = 0;
  */
 @Component({
   selector: 'evo-data-table',
-  imports: [CdkTableModule, NgTemplateOutlet, EvoTextField, EvoPagination, EvoButton],
+  imports: [CdkTableModule, NgTemplateOutlet, EvoTextField, EvoPagination, EvoButton, EvoCheckbox],
   template: `
     <div class="evo-data-table__toolbar">
       <div class="evo-data-table__toolbar-start">
@@ -212,24 +213,24 @@ let proximoId = 0;
         <!-- Seleccionar -->
         <ng-container [cdkColumnDef]="colSeleccionar">
           <th cdk-header-cell *cdkHeaderCellDef class="evo-data-table__control-cell">
-            <input
-              type="checkbox"
+            <evo-checkbox
               class="evo-data-table__checkbox"
-              [attr.aria-label]="mensagens.selectPage"
+              size="sm"
+              [ariaLabel]="mensagens.selectPage"
               [checked]="paginaToda()"
               [indeterminate]="paginaParcial()"
               [disabled]="linhasReais().length === 0"
-              (change)="alternarPagina()"
+              (checkedChange)="alternarPagina()"
             />
           </th>
           <td cdk-cell *cdkCellDef="let l" class="evo-data-table__control-cell">
             @if (l.row !== null) {
-              <input
-                type="checkbox"
+              <evo-checkbox
                 class="evo-data-table__checkbox"
-                [attr.aria-label]="mensagens.selectRow"
+                size="sm"
+                [ariaLabel]="mensagens.selectRow"
                 [checked]="estaSeleccionada(l)"
-                (change)="alternarSeleccao(l)"
+                (checkedChange)="alternarSeleccao(l)"
               />
             }
           </td>

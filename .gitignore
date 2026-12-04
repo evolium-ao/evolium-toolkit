@@ -43,8 +43,8 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Segredos. O .npmrc de um projecto costuma acabar com um token lá dentro;
-# o que é seguro committar está em .npmrc.example.
+# Segredos. O .npmrc de um projecto costuma acabar com um token lá dentro.
+# A toolkit instala-se do npm público, sem .npmrc nenhum.
 .npmrc
 .env
 .env.*
