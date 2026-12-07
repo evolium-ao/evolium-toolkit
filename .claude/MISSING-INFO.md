@@ -43,15 +43,17 @@ contra uma API real**.
 Decidido em 2026-12-03: a toolkit passa a ser publicada no **npm público**
 (organização `evolium-kit` no npmjs.com), por isso quem instala deixa de
 precisar de token, `.npmrc` ou conta na organização do GitHub. A
-publicação usa o secret `NPM_TOKEN` do environment `release`. Por fazer:
-trocá-lo por Trusted Publishing (OIDC), ver `docs/contributing.md`.
+0.4.0 (2026-12-07) foi publicada com o secret temporário `NPM_TOKEN`; a
+partir daí, o `release.yml` publica por Trusted Publishing (OIDC), sem token
+nenhum. Configurado por um humano no npmjs.com (ver `docs/contributing.md`,
+"Credenciais de publicação").
 
 ---
 
 ## 🟢 `environment: release` com aprovador — resolvido
 
 O environment `release` de `evolium-ao/evolium-toolkit` guarda o secret
-`NPM_TOKEN` e, desde 2026-12-04, tem **Required reviewers: `admiro-andre`**
+`NPM_TOKEN` (só até à troca para OIDC; apagar depois) e, desde 2026-12-04, tem **Required reviewers: `admiro-andre`**
 (`prevent_self_review: false`). Cada tag `v*.*.*` espera por aprovação em
 Actions → Review deployments antes de publicar no npm público.
 

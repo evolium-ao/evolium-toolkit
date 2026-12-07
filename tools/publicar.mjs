@@ -34,8 +34,11 @@ import {
  *        D. ramo release/vX.Y.Z, commit "chore(release): X.Y.Z", push do ramo
  *           e PR para o main (com `gh`); volta ao main.
  *
- *   2. (depois de o PR ser aprovado e entrar no main)
- *      npm run publicar -- --version v0.4.0 --tag [--yes]
+ *   Depois de o PR ser aprovado e entrar no main, o workflow
+ *   .github/workflows/tag-release.yml cria a tag e arranca o release.yml
+ *   sozinho. A fase 2 abaixo é o recurso manual, se esse workflow falhar.
+ *
+ *   2. npm run publicar -- --version v0.4.0 --tag [--yes]
  *        T. validações: ramo main igual ao origin/main, package.json com a
  *           versão, CHANGELOG com a secção dela, tag livre;
  *        —  confirmação, salvo --yes;
@@ -58,11 +61,14 @@ const RAMO = 'main';
 
 const USO = `Uso:
   npm run publicar -- --version vX.Y.Z [--dry-run] [--yes]   1. abre o PR de release
-  npm run publicar -- --version vX.Y.Z --tag [--yes]         2. depois do merge: tag → publica
+  npm run publicar -- --version vX.Y.Z --tag [--yes]         2. só se a tag automática falhar
+
+  Depois do merge do PR de release, o tag-release.yml cria a tag e arranca o
+  release.yml sozinho; só falta aprovar em Actions → Review deployments.
 
   --version vX.Y.Z  versão nova (também aceite como primeiro argumento)
-  --tag             fase 2: cria e envia a tag vX.Y.Z no main (o PR de
-                    release já tem de ter entrado)
+  --tag             recurso manual: cria e envia a tag vX.Y.Z no main (o PR
+                    de release já tem de ter entrado)
   --dry-run         fase 1 sem efeitos: valida, actualiza os ficheiros e corre
                     a pipeline; no fim mostra o diff e repõe tudo
   --yes             não pede confirmação (o resumo é mostrado na mesma)
@@ -289,7 +295,7 @@ async function resumirEConfirmar({ versao, actual, notas, dryRun, sim }) {
       ? '\n  Dry-run: corre a pipeline e repõe tudo no fim. Nada é enviado.'
       : `\n  A seguir: pipeline completa (alguns minutos), ramo ${ramoDeRelease(versao)} com o commit\n` +
           `  "chore(release): ${versao}", push e PR para o ${RAMO}. Nada é publicado ainda: depois do\n` +
-          `  merge do PR, "npm run publicar -- --version v${versao} --tag" cria a tag e publica.`,
+          `  merge do PR, a tag v${versao} é criada sozinha e o release espera pela tua aprovação.`,
   );
 
   if (dryRun || sim) return;
@@ -419,7 +425,10 @@ function abrirPR(versao, notas) {
 
   const titulo = `chore(release): ${versao}`;
   const corpo =
-    `Release ${versao}. Depois do merge, publicar com:\n\n` +
+    `Release ${versao}. Depois do merge, o workflow **Tag de release** cria a tag ` +
+    `\`v${versao}\` e arranca o **Release**, que espera pela aprovação do environment ` +
+    '`release` (Actions → Release → Review deployments) e publica no npm.\n\n' +
+    'Se a tag não aparecer, criá-la à mão no `main` actualizado:\n\n' +
     '```bash\n' +
     `npm run publicar -- --version v${versao} --tag\n` +
     '```\n\n' +
@@ -439,8 +448,10 @@ function abrirPR(versao, notas) {
 
   git('switch', '--quiet', RAMO);
   console.log(
-    `\n${negrito('Próximo:')} pedir a aprovação do PR, fazer merge, e depois:\n` +
-      `  git pull\n  npm run publicar -- --version v${versao} --tag`,
+    `\n${negrito('Próximo:')} pedir a aprovação do PR e fazer merge. A tag v${versao} é criada\n` +
+      '  sozinha (workflow "Tag de release"); depois aprova a publicação em\n' +
+      '  Actions → Release → Review deployments → "release".\n' +
+      `  Se a tag não aparecer: git pull && npm run publicar -- --version v${versao} --tag`,
   );
 }
 

@@ -4,12 +4,12 @@ O que existe, onde vive, e como os dados fluem entre as peças. Para o
 _porquê_ de cada decisão, ver `docs/architecture.md` — este documento é só o
 mapa; esse é a justificação.
 
-_Estado em 2026-11-18: versão publicada **0.3.6**, com `EvoCheckbox`, `EvoRadio`,
-`EvoTooltip`, `EvoDatePicker` (+ `mask` no `EvoTextField`) e `EvoToast` já no repositório, por publicar. Para o que falta, ver `ROADMAP.md`._
+_Estado em 2026-12-07: versão publicada **0.4.0** (com `EvoCheckbox`, `EvoRadio`,
+`EvoTooltip`, `EvoDatePicker` + `mask` no `EvoTextField`, e `EvoToast`). Para o que falta, ver `ROADMAP.md`._
 
-_Publicação (desde 2026-12-03): **npm público**, scope `@evolium-kit`, licença Apache-2.0,
-sem token para instalar. O repositório GitHub é `evolium-ao/evolium-toolkit`. Até à 0.3.6
-publicava-se no GitHub Packages._
+_Publicação: **npm público** desde a 0.4.0, scope `@evolium-kit`, licença Apache-2.0, sem
+token para instalar; o CI publica por OIDC (Trusted Publishing), também sem token. O
+repositório GitHub é `evolium-ao/evolium-toolkit`. Até à 0.3.6 publicava-se no GitHub Packages._
 
 ## O pacote: um workspace, sete entry points
 
@@ -181,15 +181,15 @@ Credenciais do mock: `ana@evolium.ao` / `1234`. Rotas: `/`, `/auth/login`,
 
 ## Ferramentas de build e verificação (`tools/`)
 
-| Ficheiro                          | Faz o quê                                                                                                                                                                                           |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `generate-component-registry.mjs` | descobre os componentes pelas pastas (`<nome>.tokens.ts`), junta `.preview.ts` e o `README.md` convertido em HTML, e escreve `components/src/lib/generated/`; corre antes de `build:lib`/`test:lib` |
-| `copy-schematic-assets.mjs`       | copia `files/`, `collection.json`, `schema.json` para `dist/toolkit/schematics/`; escreve `package.json` com `type: commonjs`; corrige o `.npmignore` gerado pelo ng-packagr                        |
-| `new.mjs`                         | `npm run new:component/layout/page/plugin` — gera o esqueleto de um recurso novo (o `ng g …:ui-component` só resolve em projectos consumidores)                                                    |
-| `generate-agents-md.mjs` + `agents-md-lib.mjs` | gera o `AGENTS.md` do pacote (`npm run gen:agents`, corre dentro do `build:lib`) — ver `docs/ai-context.md`                                                                            |
-| `publicar.mjs` + `publicar-lib.mjs` | skill `/publicar`, em duas fases porque o `main` só aceita PRs: (1) valida, versão, pipeline local, ramo `release/vX.Y.Z` + PR; (2) `--tag`, depois do merge: tag no `main` e push só da tag. A publicação em si é só pelo GitHub Actions |
-| `verify-dist.mjs`                 | confirma que o artefacto tem os 7 entry points, as 3 folhas de estilo, os `exports`, os schematics, o `LICENSE` e o `publishConfig` do npm público (`access: public`, `repository.url` certo para a provenance) — corre no CI a cada PR |
-| `verify-install.mjs`              | `npm pack` → `ng new` num tmp dir → `npm install` do tarball → `ng add` → `ng build`. O único teste que exercita a instalação real                                                                  |
+| Ficheiro                                       | Faz o quê                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `generate-component-registry.mjs`              | descobre os componentes pelas pastas (`<nome>.tokens.ts`), junta `.preview.ts` e o `README.md` convertido em HTML, e escreve `components/src/lib/generated/`; corre antes de `build:lib`/`test:lib`                                                                        |
+| `copy-schematic-assets.mjs`                    | copia `files/`, `collection.json`, `schema.json` para `dist/toolkit/schematics/`; escreve `package.json` com `type: commonjs`; corrige o `.npmignore` gerado pelo ng-packagr                                                                                               |
+| `new.mjs`                                      | `npm run new:component/layout/page/plugin` — gera o esqueleto de um recurso novo (o `ng g …:ui-component` só resolve em projectos consumidores)                                                                                                                            |
+| `generate-agents-md.mjs` + `agents-md-lib.mjs` | gera o `AGENTS.md` do pacote (`npm run gen:agents`, corre dentro do `build:lib`) — ver `docs/ai-context.md`                                                                                                                                                                |
+| `publicar.mjs` + `publicar-lib.mjs`            | skill `/publicar`: valida, versão, pipeline local, ramo `release/vX.Y.Z` + PR (o `main` só aceita PRs). Depois do merge, `.github/workflows/tag-release.yml` cria a tag e arranca o `release.yml`; `--tag` é o recurso manual. A publicação em si é só pelo GitHub Actions |
+| `verify-dist.mjs`                              | confirma que o artefacto tem os 7 entry points, as 3 folhas de estilo, os `exports`, os schematics, o `LICENSE` e o `publishConfig` do npm público (`access: public`, `repository.url` certo para a provenance) — corre no CI a cada PR                                    |
+| `verify-install.mjs`                           | `npm pack` → `ng new` num tmp dir → `npm install` do tarball → `ng add` → `ng build`. O único teste que exercita a instalação real                                                                                                                                         |
 
 ## Bugs já resolvidos (contexto, não acção)
 
@@ -274,7 +274,7 @@ Estes já estão corrigidos — registados aqui para quem tocar de novo nestas
       `reset()`). E um texto **a meio** emite `null`: se o texto fosse um `linkedSignal` do
       valor, o `null` apagava o que o utilizador escrevia — o texto só se re-deriva do valor
       quando este muda **de fora** (lembra-se `ultimoEmitido`).
-    - `EvoToast`: **os overlays do CDK 21 são `popover="manual"`, ou seja, vivem no *top layer*
+    - `EvoToast`: **os overlays do CDK 21 são `popover="manual"`, ou seja, vivem no _top layer_
       do navegador, onde manda a ordem de `showPopover()` e não o `z-index`.** Um modal aberto
       depois do contentor dos toasts ficava por cima deles (escurecia-os e apanhava os cliques;
       `elementsFromPoint` devolvia o fundo do modal) — o jsdom não tem top layer. O `z-index: 1600`
