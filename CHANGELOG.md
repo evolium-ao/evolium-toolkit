@@ -5,6 +5,8 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+## [0.4.0] - 2026-12-07
+
 ### Alterado
 
 - **Publicação no npm público, sem token para instalar.** A `@evolium-kit/toolkit` deixa o
