@@ -1,0 +1,91 @@
+name: Tag de release
+
+# Quando um PR `release/vX.Y.Z` (aberto pelo `/publicar vX.Y.Z`) entra no main,
+# cria a tag vX.Y.Z no commit de merge e arranca o release.yml nessa tag. O
+# release.yml corre a pipeline, espera pela aprovação do environment `release`
+# e publica no npm. Substitui a fase 2 manual (`/publicar vX.Y.Z --tag`), que
+# continua a servir de recurso se este workflow falhar.
+#
+# Porquê arrancar o release.yml com `gh workflow run` em vez de deixar o push
+# da tag fazê-lo: eventos criados com o GITHUB_TOKEN (como este push) não
+# arrancam outros workflows. A única excepção é o workflow_dispatch.
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Criar a tag e arrancar o release
+    # Só PRs de release do próprio repositório (nunca de forks) que entraram.
+    if: >-
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.head.ref, 'release/v') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: write # criar a tag
+      actions: write # arrancar o release.yml
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      # O nome do ramo vem por variável de ambiente, nunca interpolado no
+      # script: é texto controlado por quem abre o PR.
+      - name: Ramo, package.json e CHANGELOG coincidem?
+        id: versao
+        env:
+          RAMO: ${{ github.event.pull_request.head.ref }}
+        run: |
+          VERSAO="${RAMO#release/v}"
+          if ! [[ "$VERSAO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::o ramo $RAMO não é release/vX.Y.Z"
+            exit 1
+          fi
+          PKG=$(node -p "require('./projects/toolkit/package.json').version")
+          if [ "$PKG" != "$VERSAO" ]; then
+            echo "::error::o ramo é release/v$VERSAO mas o package.json tem $PKG"
+            exit 1
+          fi
+          if ! grep -q "^## \[$VERSAO\]" CHANGELOG.md; then
+            echo "::error::o CHANGELOG.md não tem a secção ## [$VERSAO]"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSAO" > /dev/null; then
+            echo "::error::a tag v$VERSAO já existe no origin"
+            exit 1
+          fi
+          echo "versao=$VERSAO" >> "$GITHUB_OUTPUT"
+
+      - name: Criar e enviar a tag
+        env:
+          VERSAO: ${{ steps.versao.outputs.versao }}
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          git tag "v$VERSAO" "$SHA"
+          git push origin "refs/tags/v$VERSAO"
+
+      - name: Arrancar o release.yml na tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ steps.versao.outputs.versao }}
+        run: |
+          gh workflow run release.yml --ref "v$VERSAO" -f dryRun=false
+          {
+            echo "### Tag v$VERSAO criada"
+            echo
+            echo "O workflow **Release** arrancou na tag e vai esperar pela aprovação do"
+            echo "environment \`release\`: Actions → Release (v$VERSAO) → Review deployments."
+          } >> "$GITHUB_STEP_SUMMARY"

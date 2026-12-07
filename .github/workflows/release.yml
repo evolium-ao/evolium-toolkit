@@ -1,5 +1,10 @@
 name: Release
 
+# Arranca de três formas:
+# - push de uma tag vX.Y.Z feito por uma pessoa (`/publicar vX.Y.Z --tag`);
+# - workflow_dispatch na tag, pelo tag-release.yml, depois do merge de um PR
+#   release/vX.Y.Z (é o caminho normal; ver docs/contributing.md);
+# - workflow_dispatch manual com dryRun, para simular sem publicar.
 on:
   push:
     tags: ['v*.*.*']
@@ -18,19 +23,25 @@ jobs:
     name: Publicar no npm
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # O secret NPM_TOKEN vive neste environment, não no repositório.
+    # Pede a aprovação de um reviewer antes de correr; é também o environment
+    # registado no Trusted Publisher do npm.
     environment: release
 
     permissions:
       contents: write # criar a GitHub Release
-      id-token: write # provenance do npm (e, mais tarde, Trusted Publishing/OIDC)
+      id-token: write # Trusted Publishing (OIDC) e provenance do npm
+
+    # Publica-se numa tag, salvo num workflow_dispatch com dryRun (que, mesmo
+    # numa tag, só simula).
+    env:
+      PUBLICAR: ${{ startsWith(github.ref, 'refs/tags/') && !(github.event_name == 'workflow_dispatch' && inputs.dryRun) }}
 
     steps:
       - uses: actions/checkout@v4
 
-      # registry-url + scope fazem o setup-node escrever o .npmrc do runner,
-      # já com //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}.
-      # Criar o .npmrc à mão aqui é desnecessário e propenso a erro.
+      # registry-url + scope fazem o setup-node escrever o .npmrc do runner.
+      # Não há token: o npm autentica-se por OIDC (Trusted Publisher no
+      # npmjs.com: evolium-ao/evolium-toolkit, release.yml, environment release).
       - uses: actions/setup-node@v4
         with:
           node-version: 20.20.2
@@ -39,8 +50,6 @@ jobs:
           scope: '@evolium-kit'
 
       # Trusted Publishing (OIDC) precisa do npm 11.5.1+; o Node 20 traz o npm 10.
-      # Com OIDC configurado no npmjs.com, o npm usa-o primeiro; senão cai no
-      # NODE_AUTH_TOKEN. Por isso este workflow serve antes e depois da troca.
       - name: Actualizar o npm (OIDC)
         run: npm install -g npm@^11.5.1
 
@@ -78,26 +87,18 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.dryRun
         working-directory: dist/toolkit
         run: npm publish --dry-run --access public
-        env:
-          # Tem de estar no step do publish, não ao nível do job: é o erro
-          # mais comum deste setup e dá um 401 difícil de diagnosticar.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      # --provenance liga o pacote a este workflow (selo "Provenance" no
-      # npmjs.com). Exige que o repository.url do package.json seja este
-      # repositório (evolium-ao/evolium-toolkit), senão falha com 422.
+      # Autenticação por OIDC (Trusted Publishing), sem NODE_AUTH_TOKEN. Com
+      # OIDC, a provenance é gerada sozinha; --provenance fica por clareza.
+      # Exige que o repository.url do package.json seja este repositório
+      # (evolium-ao/evolium-toolkit), senão falha com 422.
       - name: Publicar
-        if: startsWith(github.ref, 'refs/tags/')
+        if: env.PUBLICAR == 'true'
         working-directory: dist/toolkit
         run: npm publish --provenance --access public
-        env:
-          # Só para o primeiro release (o npm só aceita um Trusted Publisher
-          # num pacote que já existe). Depois de o configurar no npmjs.com,
-          # apagar esta linha e o secret NPM_TOKEN — ver docs/contributing.md.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Criar a GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: env.PUBLICAR == 'true'
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true

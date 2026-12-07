@@ -4,24 +4,24 @@ O que está feito, o que falta, e a ordem sugerida. Actualizar sempre que uma
 fase muda de estado — este ficheiro serve para não repetir trabalho já feito
 nem esquecer o que falta.
 
-_Última actualização: 2026-12-04, sobre a versão **0.3.6** (publicada no GitHub Packages) + `EvoCheckbox`, `EvoRadio`, `EvoTooltip`, `EvoDatePicker` (com `mask` no `EvoTextField`) e `EvoToast` por publicar. A próxima versão é a primeira no **npm público** (Apache-2.0, sem token para instalar)._
+_Última actualização: 2026-12-07, sobre a versão **0.4.0**, a primeira publicada no **npm público** (Apache-2.0, sem token para instalar), com `EvoCheckbox`, `EvoRadio`, `EvoTooltip`, `EvoDatePicker` (com `mask` no `EvoTextField`) e `EvoToast`._
 
 ## Feito
 
-| #   | Fase                  | Entregue                                                                                                                                                       |
-| --- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0   | Fundação do workspace | 7 entry points (`core`, `theme`, `components`, `layouts`, `pages`, `services`, `crud`), `ng build toolkit` compila todos                                       |
-| 1   | `/core` + `/theme`    | `EvoThemeStore`, cascata de 4 níveis, persistência (memória/localStorage/HTTP), exportador                                                                     |
-| 2   | `/components`         | 20 componentes — ver a lista abaixo (os 5 últimos — checkbox, radio, tooltip, date-picker, toast — ainda por publicar)                                         |
-| 3   | Theme Studio          | 3 painéis, pesquisa, escopo Global/Variante, imune ao próprio tema; categoria **Navegação** acrescentada na 0.3.6                                              |
-| 4   | `/services`           | kernel de plugins, `authPlugin()`, guards, `sharedInterceptors`                                                                                                |
-| 5   | `/layouts` + `/pages` | `EvoAuthShell`/`EvoDashboardShell`/`EvoBlankShell`, páginas de auth, `EvoNotFoundPage`, `evoAuthRoutes()`                                                      |
-| 6   | Schematics            | `ng add` + geradores `page`/`layout`/`ui-component`/`resource-plugin`                                                                                          |
-| 7   | CI/CD                 | `ci.yml`, `release.yml`, `verify-dist.mjs`, `verify-install.mjs`; skill `/publicar` com `tools/publicar.mjs`                                                   |
-| 9   | Documentação          | READMEs por módulo, `docs/`, `INSTALL.md`, este `.claude/`, índice de componentes                                                                              |
-| 10  | `/crud`               | CRUD sobre TanStack Query (peer opcional): `crudPlugin()`, `injectCrudResource/Controller/Page/Form`, hooks prontos (toasts, soft-delete, invalidate)          |
-| 11  | Migração de recursos  | Skills `/migrar-recurso` e `/criar-recurso` + registo em `projects/toolkit/RESOURCE-MIGRATE.md`; geradores `npm run new:component/layout/page/plugin`           |
-| 12  | `AGENTS.md` do pacote | Gerador `tools/generate-agents-md.mjs` (`npm run gen:agents`, corre no `build:lib`) — ver `docs/ai-context.md`                                                 |
+| #   | Fase                  | Entregue                                                                                                                                                                              |
+| --- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | Fundação do workspace | 7 entry points (`core`, `theme`, `components`, `layouts`, `pages`, `services`, `crud`), `ng build toolkit` compila todos                                                              |
+| 1   | `/core` + `/theme`    | `EvoThemeStore`, cascata de 4 níveis, persistência (memória/localStorage/HTTP), exportador                                                                                            |
+| 2   | `/components`         | 20 componentes — ver a lista abaixo (os 5 últimos — checkbox, radio, tooltip, date-picker, toast — publicados na 0.4.0)                                                               |
+| 3   | Theme Studio          | 3 painéis, pesquisa, escopo Global/Variante, imune ao próprio tema; categoria **Navegação** acrescentada na 0.3.6                                                                     |
+| 4   | `/services`           | kernel de plugins, `authPlugin()`, guards, `sharedInterceptors`                                                                                                                       |
+| 5   | `/layouts` + `/pages` | `EvoAuthShell`/`EvoDashboardShell`/`EvoBlankShell`, páginas de auth, `EvoNotFoundPage`, `evoAuthRoutes()`                                                                             |
+| 6   | Schematics            | `ng add` + geradores `page`/`layout`/`ui-component`/`resource-plugin`                                                                                                                 |
+| 7   | CI/CD                 | `ci.yml`, `release.yml` (npm, OIDC), `tag-release.yml` (tag automática no merge de `release/v*`), `verify-dist.mjs`, `verify-install.mjs`; skill `/publicar` com `tools/publicar.mjs` |
+| 9   | Documentação          | READMEs por módulo, `docs/`, `INSTALL.md`, este `.claude/`, índice de componentes                                                                                                     |
+| 10  | `/crud`               | CRUD sobre TanStack Query (peer opcional): `crudPlugin()`, `injectCrudResource/Controller/Page/Form`, hooks prontos (toasts, soft-delete, invalidate)                                 |
+| 11  | Migração de recursos  | Skills `/migrar-recurso` e `/criar-recurso` + registo em `projects/toolkit/RESOURCE-MIGRATE.md`; geradores `npm run new:component/layout/page/plugin`                                 |
+| 12  | `AGENTS.md` do pacote | Gerador `tools/generate-agents-md.mjs` (`npm run gen:agents`, corre no `build:lib`) — ver `docs/ai-context.md`                                                                        |
 
 **Componentes (20):** `EvoButton`, `EvoInput`, `EvoField` (form-field),
 `EvoCard`, `EvoBadge`, `EvoSwitch`, `EvoCheckbox`, `EvoRadio`
@@ -38,7 +38,9 @@ ferramentas (`npm run test:tools`).
 `ng add`/Theme Studio — ver `.claude/PROJECT_OVERVIEW.md`, bug #10), depois
 `0.3.2` (2026-10-16, data-table/pagination), `0.3.3` (drawer), `0.3.4` (menu +
 autocomplete no text-field), `0.3.5` (tabs) e `0.3.6` (2026-11-03, progress-bar).
-Detalhe em `CHANGELOG.md`. Todas estas versões estão no GitHub Packages, com token.
+Todas estas versões estão no GitHub Packages, com token. **`0.4.0`
+(2026-12-07): primeira no npm público** (`npm view @evolium-kit/toolkit`),
+com provenance. Detalhe em `CHANGELOG.md`.
 
 ## Em curso: passagem para o npm público (decidida em 2026-12-03)
 
@@ -51,10 +53,11 @@ Objectivo: qualquer pessoa instala `@evolium-kit/toolkit` sem token nem `.npmrc`
 - [x] `INSTALL.md` sem token, com o guia de migração para quem vinha do GitHub Packages
 - [x] Tudo isto no `main` (PR #1, 2026-12-04); simulação do `release.yml` passou
 - [x] `/publicar` em duas fases (PR de release → `--tag`), porque o `main` passou a só aceitar PRs aprovados (ruleset da organização)
-- [ ] Primeiro release no npm (`/publicar v0.4.0` e depois `/publicar v0.4.0 --tag`)
+- [x] Primeiro release no npm: **0.4.0, 2026-12-07** (PR #3 + `--tag`; publicado com o `NPM_TOKEN` temporário)
+- [x] Tag automática: `tag-release.yml` cria a tag no merge de um PR `release/vX.Y.Z` e arranca o `release.yml`; o `--tag` passa a recurso manual. **Por exercitar** no próximo release
+- [ ] Configurar o Trusted Publisher no npmjs.com **antes** do merge do PR que tira o `NODE_AUTH_TOKEN` do `release.yml`; depois apagar o secret `NPM_TOKEN` e revogar o token
 - [ ] Validar `ng add` sem token numa máquina limpa e fechar o bug 🟢 do `KNOWN-BUGS.md`
 - [ ] Migrar os projectos consumidores (apagar `@evolium-kit:registry` do `.npmrc`, regenerar o lockfile)
-- [ ] **Até 2026-12-10** (o `NPM_TOKEN` expira): trocar o token por Trusted Publishing (OIDC). O workflow já está pronto (npm 11.5.1+, `id-token: write`); falta configurar no npmjs.com e apagar o token. Ver `docs/contributing.md`
 - [ ] Depois de 1 ou 2 releases, marcar como deprecated ou apagar as versões do GitHub Packages
 
 ## Em falta

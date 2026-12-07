@@ -171,12 +171,22 @@ consumidor real a vive. Já apanhou dois bugs que nenhum outro teste via.
 A publicação é feita **apenas** pelo GitHub Actions — nunca `npm publish` a
 partir de uma máquina local.
 
-### Com o comando `publicar` (recomendado): duas fases
+### Com o comando `publicar` (recomendado)
 
 O `main` só aceita alterações por **PR aprovado** (ruleset "branch control"
 da organização `evolium-ao`: 1 aprovação de uma equipa designada, dada
 depois do último push). Por isso a versão nova chega ao `main` por um PR, e
 só depois se cria a tag que publica.
+
+Em resumo, uma versão nova é:
+
+1. `/publicar vX.Y.Z` (ou `npm run publicar -- --version vX.Y.Z`): abre o PR
+   de release;
+2. aprovação e merge desse PR;
+3. **sozinho:** o workflow `tag-release.yml` cria a tag `vX.Y.Z` e arranca o
+   `release.yml`;
+4. aprovar a publicação em **Actions → Release (vX.Y.Z) → Review
+   deployments → release**. O pacote é publicado no npm.
 
 **Antes:** documentar as alterações na secção `## [Não publicado]` do
 `CHANGELOG.md`, seguindo Keep a Changelog. Essas notas entram no `main` pelo
@@ -206,11 +216,26 @@ O `--` é obrigatório: sem ele o npm toma `--version` para si. No Claude Code,
    e abre o PR para o `main` (com o `gh`; sem ele, mostra o link para o abrir).
    Volta ao `main`, que fica como estava.
 
-**Entre as fases:** pedir a aprovação do PR a alguém da equipa designada,
-**não fazer mais pushes para o ramo** (anulam a aprovação), fazer merge, e
-`git pull` no `main`.
+**Depois da fase 1:** pedir a aprovação do PR a alguém da equipa designada,
+**não fazer mais pushes para o ramo** (anulam a aprovação), e fazer merge.
 
-**Fase 2: tag e publicação**
+**Tag automática (`.github/workflows/tag-release.yml`)**
+
+Quando um PR `release/vX.Y.Z` do próprio repositório entra no `main`, este
+workflow confirma que o ramo, o `package.json` e o CHANGELOG têm a mesma
+versão e que a tag está livre; cria a tag `vX.Y.Z` no commit de merge, envia-a
+e arranca o `release.yml` nessa tag com `gh workflow run … -f dryRun=false`.
+
+Arranca-o explicitamente porque uma tag enviada com o `GITHUB_TOKEN` não
+dispara outros workflows (a única excepção do GitHub é o `workflow_dispatch`).
+O `release.yml` **espera pela tua aprovação** do environment `release`
+(Actions → Release → Review deployments) antes de publicar.
+
+**Fase 2 manual (só se a tag automática falhar)**
+
+Por exemplo, se o workflow da tag falhar, ou se um ruleset de tags da
+organização recusar a tag criada pelo bot. No `main` actualizado (`git
+pull`):
 
 ```bash
 npm run publicar -- --version v0.4.0 --tag
@@ -220,21 +245,22 @@ npm run publicar -- --version v0.4.0 --tag
    frente), `package.json` com a versão `X.Y.Z`, CHANGELOG com a secção
    `## [X.Y.Z]`, tag livre.
 2. Pede confirmação, cria a tag `vX.Y.Z` no `HEAD` do `main` e envia **só a
-   tag** (o `main` não muda).
-3. Com o `gh`, acompanha o workflow de release. O workflow **espera pela tua
-   aprovação** do environment `release` (Actions → o run → Review
-   deployments) antes de publicar.
+   tag** (o `main` não muda). Uma tag enviada por uma pessoa dispara o
+   `release.yml` pelo evento `push`.
+3. Com o `gh`, acompanha o workflow de release, que espera pela aprovação.
+   Se a tua ligação à API do GitHub cair, o comando dá "o workflow de release
+   falhou" sem ser verdade: confirma em `gh run view <id>`.
 
 Se algo falhar antes de um push (ou com Ctrl+C), os ficheiros e os ramos
 voltam ao que eram; se o push falhar, o ramo ou a tag locais são apagados. O
 comando nunca corre `npm publish`.
 
-| Opção       | Efeito                                                                                   |
-| ----------- | ---------------------------------------------------------------------------------------- |
-| `--tag`     | fase 2: cria e envia a tag (o PR de release já tem de ter entrado no `main`)             |
+| Opção       | Efeito                                                                                       |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `--tag`     | fase 2 manual: cria e envia a tag (o PR de release já tem de ter entrado no `main`)          |
 | `--dry-run` | só na fase 1: tudo até à pipeline, depois mostra o diff e repõe os ficheiros; nada é enviado |
-| `--yes`     | não pede confirmação (o resumo é mostrado na mesma)                                      |
-| `--help`    | ajuda                                                                                    |
+| `--yes`     | não pede confirmação (o resumo é mostrado na mesma)                                          |
+| `--help`    | ajuda                                                                                        |
 
 #### Se a publicação parar a meio
 
@@ -270,46 +296,42 @@ comando nunca corre `npm publish`.
    git push origin v0.4.0
    ```
 
-### Depois do push da tag
+### O que o `release.yml` faz
 
-O workflow `.github/workflows/release.yml` confirma que a tag corresponde à
-versão do pacote, corre `test:lib`, `test:schematics` e `verify-install.mjs`,
-e só então publica no **npm público** (`npm publish --provenance --access
-public`). Se algum destes passos falhar, nada é publicado.
+Numa tag (pelo `push` de uma pessoa, ou pelo `workflow_dispatch` do
+`tag-release.yml`), confirma que a tag corresponde à versão do pacote, corre
+`build:lib`, `verify-dist`, `test:lib`, `test:schematics` e
+`verify-install.mjs`, espera pela aprovação do environment `release`, e só
+então publica no **npm público** (`npm publish --provenance --access public`)
+e cria a GitHub Release. Se algum passo falhar, nada é publicado.
 
-### Credenciais de publicação (npm)
+Para testar sem publicar, corre-o à mão pela aba **Actions**, com `dryRun`
+activo: faz tudo, incluindo `npm publish --dry-run`, sem tocar no registry.
+Com `dryRun` activo **nunca** publica, mesmo que seja lançado numa tag.
+
+### Credenciais de publicação (npm): nenhuma
 
 - O pacote vive no scope `@evolium-kit` do npmjs.com (organização
   `evolium-kit`). Quem instala não precisa de nada; só o CI publica.
-- **Hoje:** o `release.yml` autentica-se com o secret **`NPM_TOKEN`** (granular
-  access token do npm, só com escrita em `@evolium-kit`), guardado no
-  environment `release` do repositório `evolium-ao/evolium-toolkit`.
-- **`--provenance`** exige `id-token: write` no job e que o `repository.url`
-  do `package.json` seja exactamente `git+https://github.com/evolium-ao/evolium-toolkit.git`.
-  O `verify-dist.mjs` confirma-o; se o repositório mudar outra vez de dono, o
+- **Não há token.** O `release.yml` autentica-se no npm por OIDC (_Trusted
+  Publishing_): o npm confia neste repositório, neste workflow e neste
+  environment, e nada expira. Configuração no npmjs.com → pacote
+  `@evolium-kit/toolkit` → **Settings → Trusted Publisher → GitHub
+  Actions**: organização `evolium-ao`, repositório `evolium-toolkit`, workflow
+  `release.yml`, environment `release`. Em **Publishing access**: "Require
+  two-factor authentication and disallow tokens".
+- **Mudar o nome do `release.yml`, do environment ou do dono do repositório
+  parte a publicação** (o OIDC deixa de coincidir com o Trusted Publisher) até
+  se actualizar a configuração no npmjs.com.
+- O OIDC precisa de `id-token: write` no job e do npm 11.5.1+ (o step
+  "Actualizar o npm", porque o Node 20 traz o npm 10).
+- **Provenance:** exige que o `repository.url` do `package.json` seja
+  exactamente `git+https://github.com/evolium-ao/evolium-toolkit.git`. O
+  `verify-dist.mjs` confirma-o; se o repositório mudar outra vez de dono, o
   publish falha com 422 até o corrigires.
-- **Objectivo: nenhum token a renovar.** O `NPM_TOKEN` (criado em 2026-12-03,
-  **expira em 2026-12-10**) serve só para o primeiro release, porque o npm só
-  aceita um *Trusted Publisher* num pacote que já existe. Depois do primeiro
-  release:
-  1. npmjs.com → pacote `@evolium-kit/toolkit` → **Settings → Trusted
-     Publisher → GitHub Actions**: dono `evolium-ao`, repositório
-     `evolium-toolkit`, workflow `release.yml`, environment `release`.
-  2. Na mesma página, em **Publishing access**, escolher "Require two-factor
-     authentication and disallow tokens". A partir daí, só o OIDC publica.
-  3. No `release.yml`, apagar as linhas `NODE_AUTH_TOKEN` dos dois steps de
-     publish; apagar o secret `NPM_TOKEN` do environment e revogar o token
-     no npmjs.com.
-
-  O workflow já tem o que o OIDC precisa (`id-token: write` e o step que
-  instala o npm 11.5.1+, porque o Node 20 traz o npm 10). Com o Trusted
-  Publisher configurado, o npm usa o OIDC e ignora o token. A provenance
-  passa a ser automática.
-
-Para testar o resultado sem publicar nada, corre o workflow manualmente pela
-aba **Actions** do GitHub, com a opção `dryRun` activa — faz tudo, incluindo
-`npm publish --dry-run`, sem tocar no registry. Não valida o `NPM_TOKEN`: um
-token errado ou expirado só aparece no publish real (401/403).
+- Histórico: a 0.4.0 (2026-12-07), primeira versão no npm, foi publicada com
+  um token temporário (`NPM_TOKEN`), porque o npm só aceita um Trusted
+  Publisher num pacote que já existe.
 
 ## Estrutura do repositório
 
@@ -321,7 +343,8 @@ projects/toolkit/    a library publicada — o que interessa ao consumidor final
 src/                  o playground — nunca publicado, sempre exercitado
 tools/                verify-dist.mjs, verify-install.mjs, copy-schematic-assets.mjs
 docs/                 este documento e os outros guias conceptuais
-.github/workflows/    ci.yml (em cada PR) e release.yml (em cada tag)
+.github/workflows/    ci.yml (em cada PR), tag-release.yml (merge de um PR release/v*)
+                      e release.yml (em cada tag)
 ```
 
 ## Ver também
