@@ -304,15 +304,15 @@ plugin de serviço funciona por dentro.
 
 ## 11. Resolução de problemas
 
-| Sintoma                                                          | Causa provável                                                              | Como resolver                                                                                  |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm install` dá `401`, `403` ou `ENEEDAUTH`                     | ainda há configuração do GitHub Packages a desviar o scope `@evolium-kit`   | passo 3 — `npm config get @evolium-kit:registry` tem de dar `undefined`                        |
-| `npm install` dá `404 Not Found` para `@evolium-kit/toolkit`     | idem, ou um registry interno/espelho que não replica o npm público          | passo 3; confirma `npm view @evolium-kit/toolkit version`                                      |
-| As classes da toolkit "não fazem nada"                           | a declaração `@layer` não é a primeira linha do `styles.css`                | passo 6                                                                                        |
-| Uma página de login ignora `redirectTo`                          | falta `withComponentInputBinding()`                                         | passo 7                                                                                        |
-| `/_evo/theme` dá 404, ou mostra a página errada                  | `provideEvoThemeStudio()` está depois do `provideRouter`, ou está em falta  | passo 8 — olha também à consola do browser, o aviso diz exactamente isto                       |
-| `ng add` corre mas nada muda no `app.config.ts`                  | o símbolo já existia (o `ng add` não duplica)                               | confere manualmente se já está lá; se não estiver, corre `ng add` outra vez                    |
-| `ng add` diz "The package does not provide any `ng add` actions" | o pacote ainda vem do GitHub Packages (metadados abreviados)                | passo 3; entretanto, `ng generate @evolium-kit/toolkit:ng-add`                                 |
+| Sintoma                                                          | Causa provável                                                             | Como resolver                                                               |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `npm install` dá `401`, `403` ou `ENEEDAUTH`                     | ainda há configuração do GitHub Packages a desviar o scope `@evolium-kit`  | passo 3 — `npm config get @evolium-kit:registry` tem de dar `undefined`     |
+| `npm install` dá `404 Not Found` para `@evolium-kit/toolkit`     | idem, ou um registry interno/espelho que não replica o npm público         | passo 3; confirma `npm view @evolium-kit/toolkit version`                   |
+| As classes da toolkit "não fazem nada"                           | a declaração `@layer` não é a primeira linha do `styles.css`               | passo 6                                                                     |
+| Uma página de login ignora `redirectTo`                          | falta `withComponentInputBinding()`                                        | passo 7                                                                     |
+| `/_evo/theme` dá 404, ou mostra a página errada                  | `provideEvoThemeStudio()` está depois do `provideRouter`, ou está em falta | passo 8 — olha também à consola do browser, o aviso diz exactamente isto    |
+| `ng add` corre mas nada muda no `app.config.ts`                  | o símbolo já existia (o `ng add` não duplica)                              | confere manualmente se já está lá; se não estiver, corre `ng add` outra vez |
+| `ng add` diz "The package does not provide any `ng add` actions" | o pacote ainda vem do GitHub Packages (metadados abreviados)               | passo 3; entretanto, `ng generate @evolium-kit/toolkit:ng-add`              |
 
 Se nada disto resolver, confirma primeiro de onde vem o pacote:
 `npm config get @evolium-kit:registry` (tem de dar `undefined`) e

@@ -1,8 +1,8 @@
 <evo-card>
   <h2 slot="title">Select</h2>
   <p class="muted">
-    Reactive Forms: o painel não é cortado pelo contentor com <code>overflow: hidden</code> e
-    herda o <code>[evoTokens]</code> do último campo.
+    Reactive Forms: o painel não é cortado pelo contentor com <code>overflow: hidden</code> e herda
+    o <code>[evoTokens]</code> do último campo.
   </p>
 
   <form class="form-demo select-clip" [formGroup]="escolhas" (ngSubmit)="submeterEscolhas()">
@@ -24,7 +24,12 @@
       [maxLabels]="3"
       optional
     />
-    <evo-select formControlName="gestor" label="Gestor" [options]="gestores" [compareWith]="mesmoId">
+    <evo-select
+      formControlName="gestor"
+      label="Gestor"
+      [options]="gestores"
+      [compareWith]="mesmoId"
+    >
       <ng-template [evoSelectOption]="gestores" let-gestor let-marcado="selected">
         <span class="avatar" aria-hidden="true">{{ gestor.data?.iniciais }}</span>
         <span>{{ gestor.label }} — {{ gestor.data?.cargo }}</span>

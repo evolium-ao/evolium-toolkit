@@ -53,7 +53,8 @@ export class CrudHookRunner<T, D> {
   async decide(nome: EvoCrudHookName, ...args: unknown[]): Promise<boolean | 'handled'> {
     let decisao: boolean | 'handled' = true;
     for (const h of this.hooks) {
-      const fn = hookDe(h, nome) as ((c: EvoCrudHookContext, ...a: unknown[]) => unknown) | undefined;
+      const fn = hookDe(h, nome) as
+        ((c: EvoCrudHookContext, ...a: unknown[]) => unknown) | undefined;
       if (!fn) continue;
       const resultado = await fn(this.ctx, ...args);
       if (resultado === false) return false;
@@ -65,7 +66,8 @@ export class CrudHookRunner<T, D> {
   /** Notificação: correm todos; um que falhe é reportado e não pára os outros. */
   async notify(nome: EvoCrudHookName, ...args: unknown[]): Promise<void> {
     for (const h of this.hooks) {
-      const fn = hookDe(h, nome) as ((c: EvoCrudHookContext, ...a: unknown[]) => unknown) | undefined;
+      const fn = hookDe(h, nome) as
+        ((c: EvoCrudHookContext, ...a: unknown[]) => unknown) | undefined;
       if (!fn) continue;
       try {
         await fn(this.ctx, ...args);

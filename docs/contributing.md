@@ -129,8 +129,15 @@ npm run test:lib           # componentes, tema, kernel
 npm run test:schematics    # geradores, em Node
 npm run test:tools         # scripts de tools/ (publicar, gerador do AGENTS.md)
 node tools/verify-dist.mjs # o artefacto está completo e publicável?
-npx prettier --check .
+npx prettier --check .     # no Windows: --end-of-line auto (ver abaixo)
 ```
+
+O `prettier --check .` é o primeiro passo do CI (`ci.yml`). Se falhar, os
+passos seguintes não correm. No Windows com `core.autocrlf=true`, a árvore de
+trabalho fica em CRLF e o Prettier acusa quase todos os ficheiros. Localmente,
+usa `npx prettier --check --end-of-line auto .` (e `--write` com a mesma
+opção). O índice do git continua em LF, e é esse que o CI verifica. A pasta
+gerada `graphify-out/` está no `.prettierignore`.
 
 O `build:lib` termina com `npm run gen:agents`, que gera
 `dist/toolkit/AGENTS.md` — o índice da toolkit para os agentes de IA dos

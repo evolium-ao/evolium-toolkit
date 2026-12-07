@@ -34,11 +34,11 @@ O `ng add` escreve isto; confirmar que está lá (e pela mesma ordem):
 @import '@evolium-kit/toolkit/styles/evolium-layouts.css';
 ```
 
-| Requisito                                  | Porquê                                                                                                                     |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Requisito                                  | Porquê                                                                                                                              |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `@layer …` é a **primeira** regra          | Sem ela, o Tailwind declara a sua ordem e as camadas `evo.*` ficam depois de `utilities` (`class="evo-button p-6"` ignora o `p-6`). |
-| `evolium-theme.css` importado **primeiro** | Define os tokens; os outros dois só os consomem.                                                                           |
-| Imports da toolkit **depois** do Tailwind  | A ponte `@theme inline` do Tailwind tem de poder referi-los.                                                               |
+| `evolium-theme.css` importado **primeiro** | Define os tokens; os outros dois só os consomem.                                                                                    |
+| Imports da toolkit **depois** do Tailwind  | A ponte `@theme inline` do Tailwind tem de poder referi-los.                                                                        |
 
 ## Os tokens obrigatórios
 
@@ -48,57 +48,57 @@ Valores por omissão (tema claro). Todos vivem em `@layer evo.tokens`, em `:root
 
 **Superfícies e texto**
 
-| Token                          | Omissão               | Uso                                  |
-| ------------------------------ | --------------------- | ------------------------------------ |
-| `--evo-color-surface`          | `slate-0` `#ffffff`   | fundo base                           |
-| `--evo-color-surface-sunken`   | `slate-50` `#f8fafc`  | fundo rebaixado (cabeçalhos, faixas) |
-| `--evo-color-surface-raised`   | `slate-0` `#ffffff`   | fundo elevado (cartões, menus)       |
-| `--evo-color-on-surface`       | `slate-900` `#0f172a` | texto principal                      |
-| `--evo-color-on-surface-muted` | `slate-500` `#64748b` | texto secundário                     |
+| Token                          | Omissão               | Uso                                               |
+| ------------------------------ | --------------------- | ------------------------------------------------- |
+| `--evo-color-surface`          | `slate-0` `#ffffff`   | fundo base                                        |
+| `--evo-color-surface-sunken`   | `slate-50` `#f8fafc`  | fundo rebaixado (cabeçalhos, faixas)              |
+| `--evo-color-surface-raised`   | `slate-0` `#ffffff`   | fundo elevado (cartões, menus)                    |
+| `--evo-color-on-surface`       | `slate-900` `#0f172a` | texto principal                                   |
+| `--evo-color-on-surface-muted` | `slate-500` `#64748b` | texto secundário                                  |
 | `--evo-color-border`           | `slate-200` `#e2e8f0` | borda **decorativa** (sem requisito de contraste) |
-| `--evo-color-border-strong`    | `slate-500` `#64748b` | borda de controlo **interactivo** (≥ 3:1) |
+| `--evo-color-border-strong`    | `slate-500` `#64748b` | borda de controlo **interactivo** (≥ 3:1)         |
 
 **Cores de estado** — cada estado tem `cor`, `-soft` (fundo suave) e `on-` (texto sobre a cor)
 
-| Token                                                                     | Omissão                       |
-| ------------------------------------------------------------------------- | ----------------------------- |
-| `--evo-color-primary` / `-hover` / `-soft` / `--evo-color-on-primary`     | `#2563eb` / `#1d4ed8` / `#eff6ff` / `#ffffff` |
-| `--evo-color-success` / `-soft` / `--evo-color-on-success`                | `#15803d` / `#dcfce7` / `#ffffff` |
-| `--evo-color-warning` / `-soft` / `--evo-color-on-warning`                | `#b45309` / `#fef3c7` / `#ffffff` |
-| `--evo-color-danger` / `-soft` / `--evo-color-on-danger`                  | `#dc2626` / `#fee2e2` / `#ffffff` |
+| Token                                                                 | Omissão                                       |
+| --------------------------------------------------------------------- | --------------------------------------------- |
+| `--evo-color-primary` / `-hover` / `-soft` / `--evo-color-on-primary` | `#2563eb` / `#1d4ed8` / `#eff6ff` / `#ffffff` |
+| `--evo-color-success` / `-soft` / `--evo-color-on-success`            | `#15803d` / `#dcfce7` / `#ffffff`             |
+| `--evo-color-warning` / `-soft` / `--evo-color-on-warning`            | `#b45309` / `#fef3c7` / `#ffffff`             |
+| `--evo-color-danger` / `-soft` / `--evo-color-on-danger`              | `#dc2626` / `#fee2e2` / `#ffffff`             |
 
 **Espaço, raio, contorno e foco**
 
-| Token                                                                  | Omissão                      |
-| ---------------------------------------------------------------------- | ---------------------------- |
-| `--evo-space-xs` / `-sm` / `-md` / `-lg` / `-xl`                       | `0.25` / `0.5` / `1` / `1.5` / `2` `rem` (via `--evo-scale-space-*`) |
-| `--evo-radius-sm` / `-md` / `-lg` / `-full`                            | `4px` / `6px` / `10px` / `9999px` |
-| `--evo-border-width`                                                   | `1px`                        |
-| `--evo-focus-ring-color`                                               | `var(--evo-color-primary)`   |
-| `--evo-focus-ring-width`                                               | `0px` (o foco é desenhado pelo componente) |
-| `--evo-focus-ring-offset`                                              | `2px`                        |
+| Token                                            | Omissão                                                              |
+| ------------------------------------------------ | -------------------------------------------------------------------- |
+| `--evo-space-xs` / `-sm` / `-md` / `-lg` / `-xl` | `0.25` / `0.5` / `1` / `1.5` / `2` `rem` (via `--evo-scale-space-*`) |
+| `--evo-radius-sm` / `-md` / `-lg` / `-full`      | `4px` / `6px` / `10px` / `9999px`                                    |
+| `--evo-border-width`                             | `1px`                                                                |
+| `--evo-focus-ring-color`                         | `var(--evo-color-primary)`                                           |
+| `--evo-focus-ring-width`                         | `0px` (o foco é desenhado pelo componente)                           |
+| `--evo-focus-ring-offset`                        | `2px`                                                                |
 
 **Elevação, tipografia e movimento**
 
-| Token                                                                    | Omissão                                              |
-| ------------------------------------------------------------------------ | ---------------------------------------------------- |
-| `--evo-elevation-1`                                                      | `none` (flat: elevação é borda, não sombra)          |
-| `--evo-elevation-2`                                                      | `0 1px 2px color-mix(in srgb, slate-900 8%, transparent)` |
-| `--evo-font-sans`                                                        | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` |
-| `--evo-font-size-sm` / `-md` / `-lg`                                     | `0.8125rem` / `0.875rem` / `1rem`                    |
-| `--evo-duration-fast`                                                    | `120ms`                                              |
-| `--evo-easing`                                                           | `cubic-bezier(0.2, 0, 0, 1)`                         |
+| Token                                | Omissão                                                                             |
+| ------------------------------------ | ----------------------------------------------------------------------------------- |
+| `--evo-elevation-1`                  | `none` (flat: elevação é borda, não sombra)                                         |
+| `--evo-elevation-2`                  | `0 1px 2px color-mix(in srgb, slate-900 8%, transparent)`                           |
+| `--evo-font-sans`                    | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` |
+| `--evo-font-size-sm` / `-md` / `-lg` | `0.8125rem` / `0.875rem` / `1rem`                                                   |
+| `--evo-duration-fast`                | `120ms`                                                                             |
+| `--evo-easing`                       | `cubic-bezier(0.2, 0, 0, 1)`                                                        |
 
 Também em `:root`: `color-scheme: light dark;` e
 `accent-color: var(--evo-color-primary);`.
 
 ### Camada 1 — primitivos (existem, mas **não** se usam directamente)
 
-| Token                                                  | Valores                                  |
-| ------------------------------------------------------ | ---------------------------------------- |
-| `--evo-palette-slate-{0,50,100,200,300,400,500,600,700,800,900,950}` | escala slate (`#ffffff` … `#020617`) |
-| `--evo-scale-space-{1,2,3,4,6,8}`                      | `0.25` `0.5` `0.75` `1` `1.5` `2` `rem`  |
-| `--evo-scale-radius-{1,2,3}`                           | `4px` `6px` `10px`                       |
+| Token                                                                | Valores                                 |
+| -------------------------------------------------------------------- | --------------------------------------- |
+| `--evo-palette-slate-{0,50,100,200,300,400,500,600,700,800,900,950}` | escala slate (`#ffffff` … `#020617`)    |
+| `--evo-scale-space-{1,2,3,4,6,8}`                                    | `0.25` `0.5` `0.75` `1` `1.5` `2` `rem` |
+| `--evo-scale-radius-{1,2,3}`                                         | `4px` `6px` `10px`                      |
 
 São a base dos semânticos. Um componente — ou o CSS do projecto — refere sempre
 um semântico; se falta um nome para uma cor, falta um token semântico, não
@@ -123,18 +123,18 @@ esquema.
 Valores escuros por omissão (`EVO_DARK_TOKENS`), para quem precisa de os
 espelhar à mão:
 
-| Token                          | Escuro    | Token                          | Escuro    |
-| ------------------------------ | --------- | ------------------------------ | --------- |
-| `--evo-color-surface`          | `#0f172a` | `--evo-color-success`          | `#4ade80` |
-| `--evo-color-surface-sunken`   | `#020617` | `--evo-color-success-soft`     | `#14532d` |
-| `--evo-color-surface-raised`   | `#1e293b` | `--evo-color-on-success`       | `#0f172a` |
-| `--evo-color-on-surface`       | `#e2e8f0` | `--evo-color-warning`          | `#fbbf24` |
-| `--evo-color-on-surface-muted` | `#94a3b8` | `--evo-color-warning-soft`     | `#78350f` |
-| `--evo-color-border`           | `#1e293b` | `--evo-color-on-warning`       | `#0f172a` |
-| `--evo-color-border-strong`    | `#475569` | `--evo-color-danger`           | `#f87171` |
-| `--evo-color-primary`          | `#60a5fa` | `--evo-color-danger-soft`      | `#7f1d1d` |
-| `--evo-color-primary-hover`    | `#93c5fd` | `--evo-color-on-danger`        | `#0f172a` |
-| `--evo-color-primary-soft`     | `#1e3a8a` | `--evo-color-on-primary`       | `#0f172a` |
+| Token                          | Escuro    | Token                      | Escuro    |
+| ------------------------------ | --------- | -------------------------- | --------- |
+| `--evo-color-surface`          | `#0f172a` | `--evo-color-success`      | `#4ade80` |
+| `--evo-color-surface-sunken`   | `#020617` | `--evo-color-success-soft` | `#14532d` |
+| `--evo-color-surface-raised`   | `#1e293b` | `--evo-color-on-success`   | `#0f172a` |
+| `--evo-color-on-surface`       | `#e2e8f0` | `--evo-color-warning`      | `#fbbf24` |
+| `--evo-color-on-surface-muted` | `#94a3b8` | `--evo-color-warning-soft` | `#78350f` |
+| `--evo-color-border`           | `#1e293b` | `--evo-color-on-warning`   | `#0f172a` |
+| `--evo-color-border-strong`    | `#475569` | `--evo-color-danger`       | `#f87171` |
+| `--evo-color-primary`          | `#60a5fa` | `--evo-color-danger-soft`  | `#7f1d1d` |
+| `--evo-color-primary-hover`    | `#93c5fd` | `--evo-color-on-danger`    | `#0f172a` |
+| `--evo-color-primary-soft`     | `#1e3a8a` | `--evo-color-on-primary`   | `#0f172a` |
 
 ## Regras para o projecto consumidor
 
@@ -154,6 +154,7 @@ espelhar à mão:
    reescritas pelo store em `evo.overrides` — para essas, usar
    `theme.setToken('color-primary', '#7c3aed')` ou o ficheiro exportado do Theme
    Studio (`evolium-theme.css`, importado fora de camada).
+
 3. **Contraste ao alterar cores:** texto sobre fundo ≥ **4.5:1**; limites de
    controlos interactivos (bordas, ícones) ≥ **3:1** (WCAG 1.4.11). Não usar
    `#16a34a` como `success` (3.30:1 sobre branco).
@@ -186,8 +187,14 @@ No browser (DevTools → Console), os 62 têm de devolver valor não vazio:
 
 ```js
 const s = getComputedStyle(document.documentElement);
-['--evo-color-surface', '--evo-color-primary', '--evo-space-md', '--evo-radius-md',
- '--evo-font-sans', '--evo-duration-fast'].map((t) => [t, s.getPropertyValue(t).trim()]);
+[
+  '--evo-color-surface',
+  '--evo-color-primary',
+  '--evo-space-md',
+  '--evo-radius-md',
+  '--evo-font-sans',
+  '--evo-duration-fast',
+].map((t) => [t, s.getPropertyValue(t).trim()]);
 ```
 
 Se algum vier vazio: o `evolium-theme.css` não está importado, ou o import está

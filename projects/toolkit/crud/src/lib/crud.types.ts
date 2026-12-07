@@ -91,7 +91,10 @@ export interface EvoCrudHooks<T = unknown, D = unknown> {
   beforeCreate?(ctx: EvoCrudHookContext, dto: D): MaybePromise<D | void>;
   /** Corre com o pedido e a revalidação da lista já terminados. */
   afterCreate?(ctx: EvoCrudHookContext, created: T): MaybePromise<void>;
-  beforeUpdate?(ctx: EvoCrudHookContext, change: EvoCrudChange<D>): MaybePromise<EvoCrudChange<D> | void>;
+  beforeUpdate?(
+    ctx: EvoCrudHookContext,
+    change: EvoCrudChange<D>,
+  ): MaybePromise<EvoCrudChange<D> | void>;
   afterUpdate?(ctx: EvoCrudHookContext, updated: T): MaybePromise<void>;
   /** `false` cancela o DELETE; `'handled'` substitui-o (ex.: soft-delete) e o `afterRemove` corre na mesma. */
   beforeRemove?(ctx: EvoCrudHookContext, id: EvoCrudId): MaybePromise<EvoCrudRemoveDecision>;
@@ -105,7 +108,11 @@ export interface EvoCrudHooks<T = unknown, D = unknown> {
   ): MaybePromise<void>;
 
   /** Só no controller. `false` impede abrir o formulário. */
-  beforeOpenForm?(ctx: EvoCrudHookContext, mode: EvoCrudMode, item?: T): MaybePromise<boolean | void>;
+  beforeOpenForm?(
+    ctx: EvoCrudHookContext,
+    mode: EvoCrudMode,
+    item?: T,
+  ): MaybePromise<boolean | void>;
   /** Só no controller. Corre uma vez sempre que o formulário fecha, seja como for. */
   afterCloseForm?(ctx: EvoCrudHookContext, mode: EvoCrudMode): MaybePromise<void>;
 }

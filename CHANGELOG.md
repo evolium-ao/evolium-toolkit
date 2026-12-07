@@ -32,7 +32,7 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
   **actualização por `id`** (abrir outro com o mesmo `id` actualiza o aberto). Fila: 3 por
   posição, o resto espera. O tempo pára com o rato, o foco e o separador escondido, e retoma com o
   que faltava; erros e esperas não fecham sozinhos. Anunciado por `LiveAnnouncer` (`assertive` no
-  erro). Os toasts ficam por cima dos modais mesmo no *top layer* do navegador (o `z-index` não
+  erro). Os toasts ficam por cima dos modais mesmo no _top layer_ do navegador (o `z-index` não
   chega). 19 tokens `--evo-toast-*`; `provideEvoToasts()` e `provideEvoToastMessages()`.
   Documentação em `components/src/lib/toast/README.md`.
 
@@ -120,7 +120,7 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
   (0–100, `null` oculta) ou `indeterminate` (sem percentagem conhecida, segmento a varrer). Ao
   contrário do NProgress: `role="progressbar"` completo (`aria-valuenow/min/max`, `aria-label`),
   SSR-safe (`Router`/temporizadores só no browser), e anima sempre por `transform` (sem
-  *layout thrash*). Mantém a animação mesmo com `prefers-reduced-motion` (decisão explícita). 6
+  _layout thrash_). Mantém a animação mesmo com `prefers-reduced-motion` (decisão explícita). 6
   tokens `--evo-progress-bar-*`. Documentação em `components/src/lib/progress-bar/README.md`.
 
 ## [0.3.5] - 2026-10-30
