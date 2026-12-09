@@ -4,8 +4,9 @@ O que existe, onde vive, e como os dados fluem entre as peças. Para o
 _porquê_ de cada decisão, ver `docs/architecture.md` — este documento é só o
 mapa; esse é a justificação.
 
-_Estado em 2026-12-07: versão publicada **0.4.0** (com `EvoCheckbox`, `EvoRadio`,
-`EvoTooltip`, `EvoDatePicker` + `mask` no `EvoTextField`, e `EvoToast`). Para o que falta, ver `ROADMAP.md`._
+_Estado em 2026-12-09: versão **0.5.0** (entry point `/seo`, CLI `evo-seo` e pergunta de
+SEO no `ng add`), em release (PR #7); a anterior, **0.4.0**, trouxe `EvoCheckbox`, `EvoRadio`,
+`EvoTooltip`, `EvoDatePicker` + `mask` no `EvoTextField`, e `EvoToast`. Para o que falta, ver `ROADMAP.md`._
 
 _Publicação: **npm público** desde a 0.4.0, scope `@evolium-kit`, licença Apache-2.0, sem
 token para instalar; o CI publica por OIDC (Trusted Publishing), também sem token. O
