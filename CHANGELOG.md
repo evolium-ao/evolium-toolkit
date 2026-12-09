@@ -5,6 +5,8 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+## [0.5.0] - 2026-12-09
+
 ### Acrescentado
 
 - **Entry point `@evolium-kit/toolkit/seo`**: SEO por página para web apps e landing
