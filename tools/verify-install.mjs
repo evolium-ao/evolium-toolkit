@@ -105,6 +105,9 @@ try {
   const pacote = 'node_modules/@evolium-kit/toolkit';
   const guia = await ler(`${pacote}/AGENTS.md`);
   const readmeSelect = await ler(`${pacote}/components/src/lib/select/README.md`);
+  // Com --defaults, a resposta ao SEO é "não": projecto fora dos motores de busca.
+  const seoConfig = JSON.parse((await ler('seo.config.json')) || '{}');
+  const pkgDepois = JSON.parse(await ler('package.json'));
 
   /** @type {[string, boolean][]} */
   const verificacoes = [
@@ -117,6 +120,9 @@ try {
     ['bloco da toolkit no CLAUDE.md', claudeMd.includes('<!-- evolium-toolkit:inicio')],
     ['AGENTS.md no pacote instalado', guia.startsWith('# @evolium-kit/toolkit ')],
     ['README do select no pacote instalado', readmeSelect.length > 0],
+    ['seo.config.json privado (omissão)', seoConfig.indexable === false],
+    ['provideEvoSeo no app.config', config.includes('provideEvoSeo(seoConfig)')],
+    ['evo-seo no prebuild', String(pkgDepois.scripts?.prebuild).includes('evo-seo')],
   ];
 
   const falhadas = verificacoes.filter(([, ok]) => !ok).map(([nome]) => nome);
@@ -148,10 +154,28 @@ export class App {}
     'utf-8',
   );
 
-  console.log('[evo] a construir o consumidor…');
-  correr('npx', ['ng', 'build'], consumidor);
+  // `npm run build`, não `ng build`: só assim corre o `prebuild` (evo-seo), e
+  // é o que prova que o bin chega ao consumidor e que o import do JSON compila.
+  console.log('[evo] a construir o consumidor (npm run build, com o prebuild evo-seo)…');
+  correr('npm', ['run', 'build'], consumidor);
 
-  console.log('\n[evo] instalação limpa verificada: pack, ng add e build.');
+  const robots = await ler('public/robots.txt');
+  const index = await ler('src/index.html');
+  const servido = await ler('dist/consumidor/browser/index.html');
+  /** @type {[string, boolean][]} */
+  const seo = [
+    ['robots.txt gerado pelo evo-seo', robots.includes('Gerado por evo-seo')],
+    ['robots.txt de projecto privado não bloqueia o rastreio', !/^Disallow: \/$/m.test(robots)],
+    ['sem sitemap.xml num projecto privado', !(await ler('public/sitemap.xml'))],
+    ['noindex no index.html', index.includes('content="noindex,nofollow"')],
+    ['noindex no index.html servido', servido.includes('content="noindex,nofollow"')],
+  ];
+  const seoFalhadas = seo.filter(([, ok]) => !ok).map(([nome]) => nome);
+  if (seoFalhadas.length > 0) {
+    throw new Error(`o evo-seo não produziu: ${seoFalhadas.join(', ')}`);
+  }
+
+  console.log('\n[evo] instalação limpa verificada: pack, ng add, evo-seo e build.');
 } catch (erro) {
   codigo = 1;
   console.error('\n[evo] a instalação limpa falhou:\n');

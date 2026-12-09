@@ -50,7 +50,7 @@ export function addRoutes(sourceRoot: string, opcoes: OpcoesRotas): Rule {
 }
 
 /** Insere um import a seguir ao último existente, ou no topo se não houver. */
-function acrescentarImport(conteudo: string, linha: string): string {
+export function acrescentarImport(conteudo: string, linha: string): string {
   if (conteudo.includes(linha)) return conteudo;
 
   const ultimo = [...conteudo.matchAll(/^import\s[^;]+;$/gm)].pop();

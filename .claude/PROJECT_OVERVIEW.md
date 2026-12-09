@@ -11,7 +11,7 @@ _Publicação: **npm público** desde a 0.4.0, scope `@evolium-kit`, licença Ap
 token para instalar; o CI publica por OIDC (Trusted Publishing), também sem token. O
 repositório GitHub é `evolium-ao/evolium-toolkit`. Até à 0.3.6 publicava-se no GitHub Packages._
 
-## O pacote: um workspace, sete entry points
+## O pacote: um workspace, oito entry points
 
 ```
 @evolium-kit/toolkit
@@ -24,8 +24,10 @@ repositório GitHub é `evolium-ao/evolium-toolkit`. Até à 0.3.6 publicava-se 
 ├── /layouts     EvoAuthShell, EvoDashboardShell, EvoBlankShell
 ├── /pages       páginas de auth, EvoNotFoundPage, Theme Studio
 ├── /services    kernel de plugins, authPlugin(), guards
-└── /crud        crudPlugin(), injectCrudResource/Controller/Page/Form, hooks
-                 (toasts, soft-delete, invalidate) — sobre TanStack Query
+├── /crud        crudPlugin(), injectCrudResource/Controller/Page/Form, hooks
+│                (toasts, soft-delete, invalidate) — sobre TanStack Query
+└── /seo         provideEvoSeo(), EvoSeo, resolveSeo() — SEO por página a partir
+                 do seo.config.json (+ o CLI bin/evo-seo, fora dos entry points)
 ```
 
 Cada entry point é uma pasta em `projects/toolkit/<nome>/` com o seu próprio
@@ -71,10 +73,18 @@ projects/toolkit/
 │   ├── crud.types.ts, crud.adapters.ts, crud.hooks.ts, form-errors.ts
 │   ├── inject-crud-resource/controller/page/form.ts
 │   └── hooks/                   crud-toasts, crud-soft-delete, crud-invalidate
+├── seo/src/lib/
+│   ├── seo.model.ts             EvoSeoConfig (= seo.config.json), EVO_SEO_CONFIG
+│   ├── seo-resolve.ts           função PURA: URL + config → tags (testável sem DOM)
+│   ├── evo-seo.ts               escreve no <head> (Meta/Title/DOCUMENT, SSR-safe)
+│   └── provide-evo-seo.ts       provideEvoSeo() + EvoSeoTitleStrategy
+├── bin/
+│   ├── evo-seo.mjs              CLI do prebuild do consumidor: robots, sitemap, index.html, check
+│   └── evo-seo-lib.mjs          partes puras do CLI (testadas em tools/evo-seo-lib.spec.mjs)
 ├── schematics/
 │   ├── ng-add/                  instala + configura um projecto consumidor
 │   ├── generators/               page, layout, ui-component, resource-plugin
-│   └── utils/                    constants, styles, routes — partilhado
+│   └── utils/                    constants, styles, routes, theme-studio, seo — partilhado
 └── styles/                       evolium-theme.css, -components.css, -layouts.css
 ```
 
@@ -145,7 +155,26 @@ addRootProvider() × 3 — HttpClient+dispatcher, provideEvoServices, provideEvo
 ensureLayerStatement() + appendStyles() — styles.css
    ↓
 addRoutes() — evoAuthRoutes() em app.routes.ts
+   ↓
+addSeo() — pergunta "projecto público?" (omissão: não). Cria seo.config.json
+           (indexable true/false), provideEvoSeo(seoConfig) + import do JSON,
+           resolveJsonModule no tsconfig, "prebuild": "evo-seo"
 ```
+
+### 5. SEO a cada build (sem IA)
+
+```
+npm run build → prebuild: evo-seo (bin do pacote)
+   ↓ lê seo.config.json (única fonte do texto SEO)
+robots.txt + sitemap.xml em outDir; bloco de tags por omissão no index.html
+   ↓ compara as rotas de app.routes.ts (AST do TypeScript) com "pages"
+lista só o que falta, uma linha por problema — silêncio quando está tudo bem
+   ↓ em runtime
+EvoSeoTitleStrategy.updateTitle() → EvoSeo → <head> (browser e SSR)
+```
+
+Um projecto privado (`indexable: false`) leva `noindex,nofollow` em tudo e **não**
+bloqueia o rastreio no robots.txt — bloqueado, o robô nunca veria o `noindex`.
 
 Idempotente: cada passo verifica `temSimbolo()` antes de escrever. **Dois
 passos ficam manuais** (avisados na consola, não escritos):
@@ -188,8 +217,8 @@ Credenciais do mock: `ana@evolium.ao` / `1234`. Rotas: `/`, `/auth/login`,
 | `new.mjs`                                      | `npm run new:component/layout/page/plugin` — gera o esqueleto de um recurso novo (o `ng g …:ui-component` só resolve em projectos consumidores)                                                                                                                            |
 | `generate-agents-md.mjs` + `agents-md-lib.mjs` | gera o `AGENTS.md` do pacote (`npm run gen:agents`, corre dentro do `build:lib`) — ver `docs/ai-context.md`                                                                                                                                                                |
 | `publicar.mjs` + `publicar-lib.mjs`            | skill `/publicar`: valida, versão, pipeline local, ramo `release/vX.Y.Z` + PR (o `main` só aceita PRs). Depois do merge, `.github/workflows/tag-release.yml` cria a tag e arranca o `release.yml`; `--tag` é o recurso manual. A publicação em si é só pelo GitHub Actions |
-| `verify-dist.mjs`                              | confirma que o artefacto tem os 7 entry points, as 3 folhas de estilo, os `exports`, os schematics, o `LICENSE` e o `publishConfig` do npm público (`access: public`, `repository.url` certo para a provenance) — corre no CI a cada PR                                    |
-| `verify-install.mjs`                           | `npm pack` → `ng new` num tmp dir → `npm install` do tarball → `ng add` → `ng build`. O único teste que exercita a instalação real                                                                                                                                         |
+| `verify-dist.mjs`                              | confirma que o artefacto tem os 8 entry points, as 3 folhas de estilo, os `exports`, os schematics, o `bin` `evo-seo`, o `LICENSE` e o `publishConfig` do npm público (`access: public`, `repository.url` certo para a provenance) — corre no CI a cada PR                 |
+| `verify-install.mjs`                           | `npm pack` → `ng new` num tmp dir → `npm install` do tarball → `ng add` → `npm run build` (com o `prebuild` `evo-seo`; confirma robots.txt e `noindex` do caminho privado). O único teste que exercita a instalação real                                                   |
 
 ## Bugs já resolvidos (contexto, não acção)
 

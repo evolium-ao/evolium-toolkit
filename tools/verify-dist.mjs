@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(raiz, 'dist', 'toolkit');
 
-const ENTRY_POINTS = ['core', 'theme', 'components', 'layouts', 'pages', 'services', 'crud'];
+const ENTRY_POINTS = ['core', 'theme', 'components', 'layouts', 'pages', 'services', 'crud', 'seo'];
 const ESTILOS = ['evolium-theme.css', 'evolium-components.css', 'evolium-layouts.css'];
 const SCHEMATICS = [
   'collection.json',
@@ -84,6 +84,19 @@ await exigir('LICENSE', 'a Apache-2.0 exige o texto da licença no pacote');
 if (pkg.schematics !== './schematics/collection.json') {
   problemas.push('campo "schematics" em falta — o `ng add` não seria encontrado');
 }
+
+/*
+ * O CLI `evo-seo` (ver seo/README.md) é o que o `prebuild` do consumidor chama.
+ * O ng-packagr copia o campo `bin`, mas os ficheiros só chegam pelos `assets`
+ * do ng-package.json — sem eles, o `npm run build` do consumidor falharia.
+ */
+for (const [nome, alvo] of Object.entries(pkg.bin ?? {})) {
+  await exigir(String(alvo).replace(/^\.\//, ''), `alvo do bin "${nome}"`);
+}
+if (!pkg.bin?.['evo-seo']) {
+  problemas.push('bin "evo-seo" em falta — o prebuild do consumidor falharia');
+}
+await exigir('bin/evo-seo-lib.mjs', 'importado pelo bin evo-seo');
 
 // ------------------------------------------------------------- entry points
 for (const ep of ENTRY_POINTS) {
@@ -156,8 +169,11 @@ if (guia === null) {
   const citados = new Set(
     [...guia.matchAll(/`([\w./-]+\.(?:md|d\.ts|css|json))`/g)]
       .map((m) => m[1])
-      // `styles.css` é o ficheiro do projecto consumidor, não do pacote.
-      .filter((c) => !c.includes('<') && !c.startsWith('.') && c !== 'styles.css'),
+      // `styles.css` e `seo.config.json` são ficheiros do projecto consumidor, não do pacote.
+      .filter(
+        (c) =>
+          !c.includes('<') && !c.startsWith('.') && c !== 'styles.css' && c !== 'seo.config.json',
+      ),
   );
   for (const caminho of citados) {
     await exigir(caminho, 'citado no AGENTS.md');

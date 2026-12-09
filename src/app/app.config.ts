@@ -5,6 +5,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { provideEvoComponents, provideEvoModals } from '@evolium-kit/toolkit/components';
 import { provideEvoThemeStudio } from '@evolium-kit/toolkit/pages';
+import { provideEvoSeo } from '@evolium-kit/toolkit/seo';
 import {
   authPlugin,
   evoDispatchInterceptor,
@@ -23,6 +24,7 @@ import { routes } from './app.routes';
 import { demoApiInterceptor } from './demo-api.interceptor';
 import { facturasPlugin } from './facturas.plugin';
 import { FormMotorista } from './playground/modal/form-motorista';
+import seoConfig from '../../seo.config.json';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -62,6 +64,10 @@ export const appConfig: ApplicationConfig = {
 
     // Sem isto o Theme Studio abre vazio.
     provideEvoComponents(),
+
+    // SEO por página a partir do seo.config.json da raiz (o mesmo que o
+    // `npm run seo` usa para robots.txt, sitemap.xml e o bloco do index.html).
+    provideEvoSeo(seoConfig),
 
     // Abrir /#registar-motorista (ou recarregar com ele na URL) abre o modal.
     provideEvoModals({

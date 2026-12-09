@@ -17,6 +17,7 @@ import { PEER_DEPS, TOOLKIT } from '../utils/constants';
 import { appendStyles, ensureLayerStatement } from '../utils/styles';
 import { addRoutes } from '../utils/routes';
 import { addThemeStudioProvider } from '../utils/theme-studio';
+import { addSeo } from '../utils/seo';
 import { aiContext } from '../ai-context/index';
 
 export interface NgAddOptions {
@@ -25,6 +26,10 @@ export interface NgAddOptions {
   auth: boolean;
   authRoutes: boolean;
   themeStudio: boolean;
+  /** Projecto público (indexável)? Omissão: não — fica com noindex. Ver utils/seo.ts. */
+  seo?: boolean;
+  siteUrl?: string;
+  siteName?: string;
   /** Skill e bloco no CLAUDE.md para o Claude Code conhecer a toolkit. */
   aiContext?: boolean;
   skipInstall: boolean;
@@ -122,7 +127,15 @@ export function ngAdd(options: NgAddOptions): Rule {
       // 7. Rotas.
       addRoutes(sourceRoot, options),
 
-      // 8. Contexto para o Claude Code: skill + bloco no CLAUDE.md, a apontar
+      // 8. SEO: indexável ou activamente fora dos motores de busca, conforme a
+      //    resposta. O prebuild com evo-seo mantém-no a par a cada build.
+      addSeo(options, {
+        nome: nomeProjecto,
+        raiz: projecto.root,
+        sourceRoot,
+      }),
+
+      // 9. Contexto para o Claude Code: skill + bloco no CLAUDE.md, a apontar
       //    para o AGENTS.md que vem dentro do pacote. Ver ai-context/index.ts.
       options.aiContext === false ? noop() : aiContext(),
 
@@ -141,6 +154,11 @@ export function ngAdd(options: NgAddOptions): Rule {
             '  Theme Studio registado em /_evo/theme — só corre com "ng serve" (isDevMode()).',
           );
         }
+        ctx.logger.info(
+          options.seo
+            ? '  SEO: completar o seo.config.json (site.url, descrições) — o npm run build lista o que falta.'
+            : '  SEO: projecto fora dos motores de busca (noindex). Para o abrir: "indexable": true no seo.config.json.',
+        );
         if (options.authRoutes) {
           ctx.logger.warn(
             '[evo] as páginas de /auth/* precisam de withComponentInputBinding() no provideRouter.',

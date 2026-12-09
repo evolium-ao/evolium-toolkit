@@ -30,6 +30,20 @@
       "default": true,
       "x-prompt": "Registar o Theme Studio em /_evo/theme (só em desenvolvimento)?"
     },
+    "seo": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sim: projecto indexável (sitemap, robots, meta por página). Não: fica fora dos motores de busca (noindex).",
+      "x-prompt": "Este projecto é público e deve aparecer nos motores de busca (SEO)? Responder não deixa-o fora das pesquisas (noindex)."
+    },
+    "siteUrl": {
+      "type": "string",
+      "description": "URL público do site, para o canónico e o sitemap (ex.: https://loja.ao). Sem ele, fica um exemplo que o evo-seo assinala."
+    },
+    "siteName": {
+      "type": "string",
+      "description": "Nome do site para o título e o Open Graph. Omissão: o nome do projecto."
+    },
     "aiContext": {
       "type": "boolean",
       "default": true,

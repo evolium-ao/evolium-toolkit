@@ -25,6 +25,8 @@ Um único pacote, imports granulares. Só paga o que importar.
 | `@evolium-kit/toolkit/layouts`    | Shells de aplicação                       | [layouts/README.md](layouts/README.md)       |
 | `@evolium-kit/toolkit/pages`      | Páginas prontas e Theme Studio            | [pages/README.md](pages/README.md)           |
 | `@evolium-kit/toolkit/services`   | Kernel de plugins e plugins built-in      | [services/README.md](services/README.md)     |
+| `@evolium-kit/toolkit/crud`       | CRUD sobre TanStack Query                 | [crud/README.md](crud/README.md)             |
+| `@evolium-kit/toolkit/seo`        | SEO por página + CLI `evo-seo`            | [seo/README.md](seo/README.md)               |
 
 Cada README tem duas metades: **Usar**, com exemplos copiáveis, e **Estender**,
 com os requisitos exactos para acrescentar algo novo ao módulo.

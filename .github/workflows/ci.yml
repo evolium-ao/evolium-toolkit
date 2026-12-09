@@ -47,6 +47,10 @@ jobs:
       - name: Testes dos schematics
         run: npm run test:schematics
 
+      # Inclui o CLI evo-seo, que corre no prebuild de cada consumidor.
+      - name: Testes das ferramentas
+        run: npm run test:tools
+
       - name: Build da aplicação de demonstração
         run: npx ng build
 

@@ -1,4 +1,5 @@
 import { SchematicTestRunner, UnitTestTree } from '@angular-devkit/schematics/testing';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -137,6 +138,87 @@ describe('ng-add', () => {
 
       const config = configDe(segunda);
       expect(config.split('provideEvoThemeStudio(').length - 1).toBe(1);
+    });
+  });
+
+  describe('SEO', () => {
+    const ler = (tree: UnitTestTree, caminho: string) => JSON.parse(tree.readText(caminho));
+    const seoConfig = (tree: UnitTestTree) => ler(tree, '/projects/demo/seo.config.json');
+
+    it('pergunta-se, e a omissão é NÃO (projecto privado até alguém dizer que sim)', () => {
+      const ngAddSchema = JSON.parse(
+        readFileSync(join(process.cwd(), 'dist/toolkit/schematics/ng-add/schema.json'), 'utf-8'),
+      );
+      expect(ngAddSchema.properties.seo.default).toBe(false);
+      expect(ngAddSchema.properties.seo['x-prompt']).toMatch(/motores de busca/);
+    });
+
+    it('"sim": seo.config.json indexável, provider e import do JSON', async () => {
+      const tree = await runner.runSchematic(
+        'ng-add',
+        { ...OPCOES, seo: true, siteUrl: 'https://loja.ao/', siteName: 'Loja' },
+        app,
+      );
+      const config = seoConfig(tree);
+      expect(config.indexable).toBe(true);
+      expect(config.site.url).toBe('https://loja.ao');
+      expect(config.site.titleTemplate).toBe('%s | Loja');
+      expect(config.pages['/']).toBeDefined();
+      expect(config.exclude).toContain('/auth');
+      expect(config.index).toBe('src/index.html');
+      expect(config.routes).toBe('src/app/app.routes.ts');
+
+      const appConfig = configDe(tree);
+      expect(appConfig).toContain('provideEvoSeo(seoConfig)');
+      expect(appConfig).toContain("from '@evolium-kit/toolkit/seo'");
+      expect(appConfig).toContain("import seoConfig from '../../seo.config.json';");
+    });
+
+    it('"não": o projecto fica activamente fora dos motores de busca', async () => {
+      const tree = await runner.runSchematic('ng-add', { ...OPCOES, seo: false }, app);
+      const config = seoConfig(tree);
+      expect(config.indexable).toBe(false);
+      expect(config.site.url).toBe('https://exemplo.ao');
+      expect(configDe(tree)).toContain('provideEvoSeo(seoConfig)');
+    });
+
+    it('activa resolveJsonModule e liga o evo-seo ao prebuild', async () => {
+      const tree = await runner.runSchematic('ng-add', { ...OPCOES, seo: true }, app);
+      expect(tree.readText('/tsconfig.json')).toMatch(/"resolveJsonModule":\s*true/);
+      // A app do teste vive em projects/demo/: o npm corre o prebuild na raiz.
+      expect(ler(tree, '/package.json').scripts.prebuild).toBe(
+        'evo-seo --config projects/demo/seo.config.json',
+      );
+    });
+
+    it('encadeia com um prebuild que já exista', async () => {
+      const pkg = ler(app, '/package.json');
+      pkg.scripts.prebuild = 'node gerar.js';
+      app.overwrite('/package.json', JSON.stringify(pkg, null, 2));
+
+      const tree = await runner.runSchematic('ng-add', { ...OPCOES, seo: true }, app);
+      expect(ler(tree, '/package.json').scripts.prebuild).toBe(
+        'evo-seo --config projects/demo/seo.config.json && node gerar.js',
+      );
+    });
+
+    it('não reescreve o seo.config.json nem duplica nada numa segunda corrida', async () => {
+      const primeira = await runner.runSchematic('ng-add', { ...OPCOES, seo: true }, app);
+      const editado = seoConfig(primeira);
+      editado.site.description = 'Escrita à mão.';
+      primeira.overwrite('/projects/demo/seo.config.json', JSON.stringify(editado));
+
+      // Mesmo que a segunda resposta seja outra: o ficheiro é do utilizador.
+      const segunda = await runner.runSchematic('ng-add', { ...OPCOES, seo: false }, primeira);
+      expect(seoConfig(segunda).site.description).toBe('Escrita à mão.');
+      expect(seoConfig(segunda).indexable).toBe(true);
+
+      const appConfig = configDe(segunda);
+      expect(appConfig.split('provideEvoSeo(').length - 1).toBe(1);
+      expect(appConfig.split('import seoConfig').length - 1).toBe(1);
+      expect(ler(segunda, '/package.json').scripts.prebuild).toBe(
+        'evo-seo --config projects/demo/seo.config.json',
+      );
     });
   });
 

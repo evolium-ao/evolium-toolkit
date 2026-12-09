@@ -127,7 +127,7 @@ playground, e a bateria de verificação abaixo.
 npm run build:lib          # library + schematics + AGENTS.md
 npm run test:lib           # componentes, tema, kernel
 npm run test:schematics    # geradores, em Node
-npm run test:tools         # scripts de tools/ (publicar, gerador do AGENTS.md)
+npm run test:tools         # scripts de tools/ e o CLI evo-seo (publicar, AGENTS.md, SEO)
 node tools/verify-dist.mjs # o artefacto está completo e publicável?
 npx prettier --check .     # no Windows: --end-of-line auto (ver abaixo)
 ```
@@ -153,8 +153,16 @@ node tools/verify-install.mjs
 ```
 
 É lento (empacota o pacote a sério, cria um projecto Angular novo, corre
-`ng add` e `ng build`), mas é o único teste que exercita a toolkit como um
-consumidor real a vive. Já apanhou dois bugs que nenhum outro teste via.
+`ng add` e `npm run build`), mas é o único teste que exercita a toolkit como um
+consumidor real a vive. Já apanhou dois bugs que nenhum outro teste via. É
+`npm run build` e não `ng build` porque só assim corre o `prebuild` com o CLI
+`evo-seo` (o `bin` do pacote) — o que prova que o bin chega ao consumidor.
+
+O CLI `evo-seo` vive em `projects/toolkit/bin/` (copiado para o `dist` pelos
+`assets` do `ng-package.json`) e corre em Node puro no projecto consumidor: não
+pode importar Angular nem a toolkit. As regras de caminho replicam as de
+`seo/src/lib/seo-resolve.ts`; se mudarem num lado, mudam no outro. No playground:
+`npm run seo` (usa o `seo.config.json` da raiz).
 
 ## Regras de código, sem excepção
 

@@ -1,0 +1,5 @@
+# Gerado por evo-seo a partir do seo.config.json — não editar à mão.
+User-agent: *
+Allow: /
+
+Sitemap: http://localhost:4200/sitemap.xml

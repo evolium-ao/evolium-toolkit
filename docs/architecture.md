@@ -4,7 +4,7 @@ Este documento explica **porquê** a toolkit está organizada da forma como
 está — para quem vai alterá-la, e não só consumi-la. Se só precisas de a
 usar num projecto, [`getting-started.md`](getting-started.md) chega.
 
-## Um pacote, seis entry points
+## Um pacote, oito entry points
 
 ```
 @evolium-kit/toolkit
@@ -13,8 +13,16 @@ usar num projecto, [`getting-started.md`](getting-started.md) chega.
 ├── /components  componentes de UI temáveis
 ├── /layouts     shells de aplicação
 ├── /pages       páginas prontas + Theme Studio
-└── /services    kernel de plugins + plugin de autenticação
+├── /services    kernel de plugins + plugin de autenticação
+├── /crud        CRUD sobre TanStack Query (acima de services e components)
+└── /seo         SEO por página — não importa nenhum outro entry point
 ```
+
+O `/seo` vem acompanhado de um CLI (`bin/evo-seo.mjs`) que não é entry point:
+corre em Node puro no `prebuild` do consumidor. A razão para o texto SEO viver
+num JSON (`seo.config.json`) e não só no `data` das rotas é esta: o CLI tem de o
+ler sem executar a aplicação, para gerar o sitemap e apontar o que falta sem
+gastar uma única chamada a um modelo de IA.
 
 É um único pacote npm — uma só versão, uma só instalação — com **múltiplos
 entry points** (secondary entry points do ng-packagr). Cada um compila para o

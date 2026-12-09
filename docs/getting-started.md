@@ -144,7 +144,7 @@ projecto. Ver [`theming.md`](theming.md#theme-studio).
 
 - Precisas de mudar a paleta de cores? → [`theming.md`](theming.md)
 - Vais criar um recurso novo que fale com a API? → [`plugins.md`](plugins.md)
-- Queres perceber porque a toolkit está organizada em seis entry points e o
+- Queres perceber porque a toolkit está organizada em oito entry points e o
   que podes e não podes importar de onde? → [`architecture.md`](architecture.md)
 - Vais contribuir um componente, uma página ou um plugin de volta para a
   toolkit? → [`contributing.md`](contributing.md)
