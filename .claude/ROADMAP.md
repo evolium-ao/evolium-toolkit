@@ -4,24 +4,25 @@ O que está feito, o que falta, e a ordem sugerida. Actualizar sempre que uma
 fase muda de estado — este ficheiro serve para não repetir trabalho já feito
 nem esquecer o que falta.
 
-_Última actualização: 2026-12-07, sobre a versão **0.4.0**, a primeira publicada no **npm público** (Apache-2.0, sem token para instalar), com `EvoCheckbox`, `EvoRadio`, `EvoTooltip`, `EvoDatePicker` (com `mask` no `EvoTextField`) e `EvoToast`._
+_Última actualização: 2026-12-09, sobre a versão **0.4.0** (a primeira publicada no **npm público**), mais o entry point **`/seo`** e o CLI `evo-seo`, por publicar._
 
 ## Feito
 
-| #   | Fase                  | Entregue                                                                                                                                                                              |
-| --- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0   | Fundação do workspace | 7 entry points (`core`, `theme`, `components`, `layouts`, `pages`, `services`, `crud`), `ng build toolkit` compila todos                                                              |
-| 1   | `/core` + `/theme`    | `EvoThemeStore`, cascata de 4 níveis, persistência (memória/localStorage/HTTP), exportador                                                                                            |
-| 2   | `/components`         | 20 componentes — ver a lista abaixo (os 5 últimos — checkbox, radio, tooltip, date-picker, toast — publicados na 0.4.0)                                                               |
-| 3   | Theme Studio          | 3 painéis, pesquisa, escopo Global/Variante, imune ao próprio tema; categoria **Navegação** acrescentada na 0.3.6                                                                     |
-| 4   | `/services`           | kernel de plugins, `authPlugin()`, guards, `sharedInterceptors`                                                                                                                       |
-| 5   | `/layouts` + `/pages` | `EvoAuthShell`/`EvoDashboardShell`/`EvoBlankShell`, páginas de auth, `EvoNotFoundPage`, `evoAuthRoutes()`                                                                             |
-| 6   | Schematics            | `ng add` + geradores `page`/`layout`/`ui-component`/`resource-plugin`                                                                                                                 |
-| 7   | CI/CD                 | `ci.yml`, `release.yml` (npm, OIDC), `tag-release.yml` (tag automática no merge de `release/v*`), `verify-dist.mjs`, `verify-install.mjs`; skill `/publicar` com `tools/publicar.mjs` |
-| 9   | Documentação          | READMEs por módulo, `docs/`, `INSTALL.md`, este `.claude/`, índice de componentes                                                                                                     |
-| 10  | `/crud`               | CRUD sobre TanStack Query (peer opcional): `crudPlugin()`, `injectCrudResource/Controller/Page/Form`, hooks prontos (toasts, soft-delete, invalidate)                                 |
-| 11  | Migração de recursos  | Skills `/migrar-recurso` e `/criar-recurso` + registo em `projects/toolkit/RESOURCE-MIGRATE.md`; geradores `npm run new:component/layout/page/plugin`                                 |
-| 12  | `AGENTS.md` do pacote | Gerador `tools/generate-agents-md.mjs` (`npm run gen:agents`, corre no `build:lib`) — ver `docs/ai-context.md`                                                                        |
+| #   | Fase                  | Entregue                                                                                                                                                                                                                                                                |
+| --- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | Fundação do workspace | 8 entry points (`core`, `theme`, `components`, `layouts`, `pages`, `services`, `crud`, `seo`), `ng build toolkit` compila todos                                                                                                                                         |
+| 1   | `/core` + `/theme`    | `EvoThemeStore`, cascata de 4 níveis, persistência (memória/localStorage/HTTP), exportador                                                                                                                                                                              |
+| 2   | `/components`         | 20 componentes — ver a lista abaixo (os 5 últimos — checkbox, radio, tooltip, date-picker, toast — publicados na 0.4.0)                                                                                                                                                 |
+| 3   | Theme Studio          | 3 painéis, pesquisa, escopo Global/Variante, imune ao próprio tema; categoria **Navegação** acrescentada na 0.3.6                                                                                                                                                       |
+| 4   | `/services`           | kernel de plugins, `authPlugin()`, guards, `sharedInterceptors`                                                                                                                                                                                                         |
+| 5   | `/layouts` + `/pages` | `EvoAuthShell`/`EvoDashboardShell`/`EvoBlankShell`, páginas de auth, `EvoNotFoundPage`, `evoAuthRoutes()`                                                                                                                                                               |
+| 6   | Schematics            | `ng add` + geradores `page`/`layout`/`ui-component`/`resource-plugin`                                                                                                                                                                                                   |
+| 7   | CI/CD                 | `ci.yml`, `release.yml` (npm, OIDC), `tag-release.yml` (tag automática no merge de `release/v*`), `verify-dist.mjs`, `verify-install.mjs`; skill `/publicar` com `tools/publicar.mjs`                                                                                   |
+| 9   | Documentação          | READMEs por módulo, `docs/`, `INSTALL.md`, este `.claude/`, índice de componentes                                                                                                                                                                                       |
+| 10  | `/crud`               | CRUD sobre TanStack Query (peer opcional): `crudPlugin()`, `injectCrudResource/Controller/Page/Form`, hooks prontos (toasts, soft-delete, invalidate)                                                                                                                   |
+| 11  | Migração de recursos  | Skills `/migrar-recurso` e `/criar-recurso` + registo em `projects/toolkit/RESOURCE-MIGRATE.md`; geradores `npm run new:component/layout/page/plugin`                                                                                                                   |
+| 12  | `AGENTS.md` do pacote | Gerador `tools/generate-agents-md.mjs` (`npm run gen:agents`, corre no `build:lib`) — ver `docs/ai-context.md`                                                                                                                                                          |
+| 13  | SEO (`/seo`)          | `provideEvoSeo(seoConfig)` + `EvoSeo` (meta, Open Graph/Twitter, canónico, JSON-LD, no browser e no SSR); `ng add` pergunta se o projecto é público (omissão: não → `noindex`); CLI `evo-seo` no `prebuild` (robots, sitemap, verificação, 0 tokens) — **por publicar** |
 
 **Componentes (20):** `EvoButton`, `EvoInput`, `EvoField` (form-field),
 `EvoCard`, `EvoBadge`, `EvoSwitch`, `EvoCheckbox`, `EvoRadio`
@@ -30,9 +31,9 @@ _Última actualização: 2026-12-07, sobre a versão **0.4.0**, a primeira publi
 `EvoPagination`, `EvoDrawer` (+ `EvoDrawerService`), `EvoMenu`, `EvoTabs`,
 `EvoProgressBar`, `EvoTooltip`, `EvoToast` (`EvoToastService`).
 
-Testes: **611** na library (`test:lib`, 32 ficheiros) + **40** nos schematics
-(3 ficheiros), ambos verificados em 2026-11-18. Existem também testes das
-ferramentas (`npm run test:tools`).
+Testes: **632** na library (`test:lib`, 34 ficheiros) + **46** nos schematics
+(3 ficheiros) + **42** nas ferramentas (`test:tools`, 3 ficheiros, inclui o
+`evo-seo`), verificados em 2026-12-09.
 
 **Publicado:** `0.1.0` (2026-09-23), `0.1.1` (2026-09-24, correcção do
 `ng add`/Theme Studio — ver `.claude/PROJECT_OVERVIEW.md`, bug #10), depois
@@ -146,3 +147,6 @@ mock em `src/app/`. Não existe nenhuma API real a implementar
    confirmar o anel de foco do `EvoSwitch` e do `EvoButton` (ver `.claude/KNOWN-BUGS.md`)
 5. Migrar `Validacao.service.ts` e decidir o destino do `whapper-auth-background`
 6. Decidir se a Fase 8 (agentes + MCP) ainda avança, com o utilizador
+7. Publicar o `/seo` (`/publicar`, versão minor: entry point novo + pergunta nova no `ng add`).
+   Candidatos depois: migração `ng update` para projectos já instalados (hoje correm
+   `ng add` de novo ou criam o `seo.config.json` à mão) e `lastmod` opcional por página

@@ -124,6 +124,7 @@ O schematic faz-te perguntas para configurar a tua aplicação.
 | Registar o plugin de autenticação? | login, registo, recuperar senha                     | sim                       |
 | Acrescentar as rotas `/auth/*`?    | páginas de login prontas a usar                     | sim                       |
 | Registar o Theme Studio?           | ferramenta visual de personalização                 | sim                       |
+| Projecto público (SEO)?            | sim: aparece no Google; não: fica fora (`noindex`)  | **não** é a omissão       |
 | Configurar o Claude Code?          | o agente de IA passa a conhecer a toolkit instalada | sim                       |
 
 A seguir, altera três ficheiros por ti, sem que precises de fazer nada:
@@ -134,6 +135,16 @@ A seguir, altera três ficheiros por ti, sem que precises de fazer nada:
 - **`src/styles.css`** — acrescenta a declaração `@layer` como primeira
   linha, e os `@import` das três folhas de estilo da toolkit.
 - **`src/app/app.routes.ts`** — acrescenta `...evoAuthRoutes()`.
+
+Para o SEO, nos dois sentidos da resposta, cria o **`seo.config.json`** na raiz
+do projecto (`"indexable": true` ou `false`), acrescenta `provideEvoSeo(seoConfig)`
+ao `app.config.ts`, `resolveJsonModule` ao `tsconfig.json` e `"prebuild": "evo-seo"`
+ao `package.json`. A partir daí, cada `npm run build` gera o `robots.txt` e o
+`sitemap.xml` e lista o SEO que falta (descrições, rotas novas sem entrada).
+Responder "não" **não** é ficar sem SEO: é o projecto activamente fora dos motores
+de busca. Para indicar o domínio logo na instalação:
+`ng add @evolium-kit/toolkit --seo --site-url=https://loja.ao --site-name="Loja"`.
+Detalhes em `node_modules/@evolium-kit/toolkit/seo/README.md`.
 
 E, se respondeste "sim" ao Claude Code, cria na raiz
 `.claude/skills/evolium-toolkit/SKILL.md` e um bloco no `CLAUDE.md`, que

@@ -51,6 +51,7 @@ isso que são invioláveis e não apenas preferências de estilo.
 | Mexer em `/core`                                                                                   | `projects/toolkit/core/README.md`                          |
 | Mexer em `/theme`                                                                                  | `projects/toolkit/theme/README.md`                         |
 | Mexer em `/services`                                                                               | `projects/toolkit/services/README.md`                      |
+| Mexer no SEO (`/seo`, CLI `evo-seo`, pergunta do `ng add`)                                         | `projects/toolkit/seo/README.md`                           |
 | Migrar um modelo de `src/app/*-models/` para a toolkit                                             | `/migrar-recurso` + `projects/toolkit/RESOURCE-MIGRATE.md` |
 | Criar um recurso novo: do zero (com uma biblioteca de referência), de uma documentação, ou migrado | `/criar-recurso` + `projects/toolkit/RESOURCE-MIGRATE.md`  |
 | Mexer no `AGENTS.md` do pacote ou no gerador `ai-context`                                          | `docs/ai-context.md`                                       |
@@ -62,6 +63,7 @@ isso que são invioláveis e não apenas preferências de estilo.
 npm run build:lib
 npm run test:lib
 npm run test:schematics
+npm run test:tools
 node tools/verify-dist.mjs
 ```
 

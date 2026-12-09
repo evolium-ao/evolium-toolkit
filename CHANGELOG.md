@@ -5,6 +5,31 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+### Acrescentado
+
+- **Entry point `@evolium-kit/toolkit/seo`**: SEO por página para web apps e landing
+  pages. `provideEvoSeo(seoConfig)` regista uma `TitleStrategy` que, a cada navegação
+  (browser e SSR), escreve `<title>`, `description`, `keywords`, `robots`, Open Graph,
+  Twitter, `<link rel="canonical">` e JSON-LD (`WebSite` + `Organization`). `EvoSeo.set()`
+  para páginas cujo SEO depende de dados carregados. A fonte única é o `seo.config.json`
+  do projecto. Requer `@angular/platform-browser` (novo peer, presente em qualquer app).
+- **CLI `evo-seo`** (`bin` do pacote): gera `robots.txt` e `sitemap.xml`, escreve as tags
+  por omissão no `index.html` (entre marcadores) e lista o SEO em falta, incluindo rotas
+  de `app.routes.ts` sem entrada no `seo.config.json`. Determinístico, sem IA; em
+  silêncio quando está tudo bem. `--check`, `--strict`, `--quiet`, `--config`.
+- **`ng add` pergunta se o projecto é público.** Omissão: **não** — o projecto fica
+  activamente fora dos motores de busca (`indexable: false` → `noindex,nofollow` em todas
+  as páginas, sem sitemap, rastreio permitido para o `noindex` ser lido). Nos dois casos
+  cria o `seo.config.json`, `provideEvoSeo(seoConfig)`, `resolveJsonModule` no
+  `tsconfig.json` e `"prebuild": "evo-seo"` (encadeado com um `prebuild` existente).
+  Opções `--site-url` e `--site-name`, sem pergunta.
+
+### Alterado
+
+- `verify-install.mjs` constrói o consumidor com `npm run build` (para correr o
+  `prebuild`) e verifica o caminho privado do SEO; `verify-dist.mjs` exige o `bin`
+  `evo-seo` e os 8 entry points. O CI passa a correr `npm run test:tools`.
+
 ## [0.4.0] - 2026-12-07
 
 ### Alterado

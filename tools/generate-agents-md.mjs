@@ -44,6 +44,10 @@ const ENTRY_POINTS = [
   ['pages', 'Páginas prontas (autenticação, 404, Theme Studio)'],
   ['services', 'Kernel de serviços por plugins, autenticação, HTTP'],
   ['crud', 'CRUD sobre TanStack Query: resource, controller com modais, página, formulário'],
+  [
+    'seo',
+    'SEO por página (meta, Open Graph, canónico, JSON-LD) e o CLI `evo-seo` (sitemap, robots)',
+  ],
 ];
 
 /** Documentos do repositório que vão para o pacote, para o guia os poder citar. */

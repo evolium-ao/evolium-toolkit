@@ -1,0 +1,21 @@
+{
+  "indexable": true,
+  "site": {
+    "url": "http://localhost:4200",
+    "name": "Evolium Toolkit",
+    "description": "Playground da Evolium Toolkit: componentes Angular temáveis, layouts, páginas prontas e um kernel de serviços por plugins.",
+    "locale": "pt_AO",
+    "titleTemplate": "%s | Evolium Toolkit"
+  },
+  "pages": {
+    "/": {
+      "title": "Playground",
+      "description": "Experimenta os componentes da Evolium Toolkit — botões, campos, tabelas, modais, menus e o Theme Studio — num só ecrã, com tema claro e escuro.",
+      "keywords": ["evolium toolkit", "componentes angular", "design system angular"]
+    }
+  },
+  "exclude": ["/auth", "/painel", "/_evo"],
+  "outDir": "public",
+  "index": "src/index.html",
+  "routes": "src/app/app.routes.ts"
+}

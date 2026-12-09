@@ -30,7 +30,7 @@ de se aplicar, um interceptor que não corre, um erro de hidratação.
    nem login: usar `evoButton`, `evo-text-field`, `evo-select`, `evo-card`,
    `evo-dashboard-shell`, `evoAuthRoutes()`, …
 2. **Importar só dos entry points públicos**: `@evolium-kit/toolkit/core`,
-   `/theme`, `/components`, `/layouts`, `/pages`, `/services`. Nunca de
+   `/theme`, `/components`, `/layouts`, `/pages`, `/services`, `/crud`, `/seo`. Nunca de
    caminhos internos (`fesm2022/`, `src/lib/`, `types/`).
 3. **Angular moderno**: componentes standalone, zoneless, `OnPush`, signals,
    `input()`/`output()`/`model()`. Nada de `NgModule`, `zone.js` nem
