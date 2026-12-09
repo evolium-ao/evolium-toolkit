@@ -41,7 +41,8 @@ export function crudAutoAdapter<T>(): EvoCrudListAdapter<T> {
     if (Array.isArray(raw)) return { items: raw as T[], meta: null };
     for (const caminho of CANDIDATOS) {
       const valor = lerCaminho(raw, caminho);
-      if (Array.isArray(valor)) return { items: valor as T[], meta: metaDe(lerCaminho(raw, 'meta')) };
+      if (Array.isArray(valor))
+        return { items: valor as T[], meta: metaDe(lerCaminho(raw, 'meta')) };
     }
     return null;
   };

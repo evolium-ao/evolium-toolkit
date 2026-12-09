@@ -287,3 +287,11 @@ Estes já estão corrigidos — registados aqui para quem tocar de novo nestas
     `core` (regra 1) → vivem em `components`, com um serviço (`EvoModalService`,
     `EvoDrawerService`) ao lado. Pela mesma razão a fonte assíncrona da tabela
     (`EvoDataTableSource`) está em `components`, não em `crud`.
+13. **CI vermelho da 0.3.2 à 0.4.0 por causa do `prettier --check .`** (corrigido
+    em 2026-12-07). Como o Prettier era o primeiro passo do `ci.yml`, o build,
+    os testes e o `verify-install` do CI nunca chegavam a correr. Havia duas
+    causas. A pasta `graphify-out/`, gerada e versionada, representava ~110 dos
+    ~130 ficheiros: ficou no `.prettierignore`. Os restantes 18 ficheiros foram
+    formatados. No Windows com `core.autocrlf=true`, o `prettier --check .` dá
+    falsos positivos (a árvore de trabalho está em CRLF e o `.prettierrc`
+    espera LF). Usar `--end-of-line auto` localmente; o índice continua em LF.

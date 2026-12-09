@@ -48,10 +48,7 @@ export interface EvoCrudForm<T, D> {
  * ```
  */
 export function injectCrudForm<T, D = Partial<T>>(): EvoCrudForm<T, D> {
-  const sessao = inject(EVO_CRUD_FORM_SESSION, { optional: true }) as CrudFormSession<
-    T,
-    D
-  > | null;
+  const sessao = inject(EVO_CRUD_FORM_SESSION, { optional: true }) as CrudFormSession<T, D> | null;
   const injector = inject(Injector);
   const destroyRef = inject(DestroyRef);
   const ligados = new WeakSet<FormGroup>();

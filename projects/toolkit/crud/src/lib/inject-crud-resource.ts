@@ -116,10 +116,7 @@ export function injectCrudResource<T extends object, D = Partial<T>>(
         const raw = await api.request<unknown>('GET', urls.list());
         const desembrulhado = adaptador(raw);
         if (!desembrulhado) api.reportUnrecognized(path, raw);
-        const items = await runner.transform<readonly T[]>(
-          'afterList',
-          desembrulhado?.items ?? [],
-        );
+        const items = await runner.transform<readonly T[]>('afterList', desembrulhado?.items ?? []);
         return { items, meta: desembrulhado?.meta ?? null };
       },
       enabled: activa(),

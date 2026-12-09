@@ -16,7 +16,12 @@ import {
   EvoTextField,
 } from '@evolium-kit/toolkit/components';
 import { EvoTokensDirective } from '@evolium-kit/toolkit/core';
-import { FormMotorista, FormMotoristaDados, FormMotoristaEventos, Motorista } from './form-motorista';
+import {
+  FormMotorista,
+  FormMotoristaDados,
+  FormMotoristaEventos,
+  Motorista,
+} from './form-motorista';
 
 /**
  * `<evo-modal>` declarativo e `EvoModalService`.

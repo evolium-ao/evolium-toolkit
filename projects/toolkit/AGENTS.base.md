@@ -100,15 +100,15 @@ withPlugin(xPlugin()))`. Gerar com `ng g @evolium-kit/toolkit:resource-plugin`.
 
 ## Documentação conceptual
 
-| Tema                                       | Ficheiro                  |
-| ------------------------------------------ | ------------------------- |
-| Visão geral e entry points                 | `README.md`               |
-| Primeiros passos                           | `docs/getting-started.md` |
-| Tema: camadas de tokens, overrides, Studio | `docs/theming.md`         |
-| Variáveis CSS que o projecto tem de ter    | `docs/variable-tokens.md` |
+| Tema                                       | Ficheiro                    |
+| ------------------------------------------ | --------------------------- |
+| Visão geral e entry points                 | `README.md`                 |
+| Primeiros passos                           | `docs/getting-started.md`   |
+| Tema: camadas de tokens, overrides, Studio | `docs/theming.md`           |
+| Variáveis CSS que o projecto tem de ter    | `docs/variable-tokens.md`   |
 | Mapa rápido de todos os componentes        | `docs/index-componentes.md` |
-| Kernel de serviços e plugins               | `docs/plugins.md`         |
-| Alterações por versão                      | `CHANGELOG.md`            |
+| Kernel de serviços e plugins               | `docs/plugins.md`           |
+| Alterações por versão                      | `CHANGELOG.md`              |
 
 Os links relativos dentro destes documentos apontam para o repositório da
 toolkit; dentro do pacote, usar os caminhos deste guia.

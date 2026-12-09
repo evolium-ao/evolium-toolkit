@@ -2,3 +2,6 @@
 # chegaram, para a migração os comparar com o original.
 src/app/component-models/
 src/app/service-models/
+
+# Saída gerada pelo graphify (/graphify): não é código nosso, regenera-se.
+graphify-out/

@@ -34,27 +34,27 @@ isso que são invioláveis e não apenas preferências de estilo.
 
 ## Onde ler, por tarefa
 
-| Vais...                                                               | Lê primeiro                                                |
-| --------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Perceber o estado geral do projecto, antes de mexer em qualquer coisa | `.claude/PROJECT_OVERVIEW.md`                              |
-| Saber o que já está feito e o que vem a seguir                        | `.claude/ROADMAP.md`                                       |
-| Ver se um problema que encontraste já é conhecido                     | `.claude/KNOWN-BUGS.md`                                    |
-| Decidir se precisas de perguntar ao humano antes de continuar         | `.claude/MISSING-INFO.md`                                  |
-| Instalar a toolkit num projecto consumidor                            | `INSTALL.md`                                               |
-| Perceber a arquitectura em profundidade (porquê, não só o quê)        | `docs/architecture.md`                                     |
-| Mexer em tokens, cascata, Theme Studio                                | `docs/theming.md`                                          |
-| Criar ou estender um plugin de serviço                                | `docs/plugins.md`                                          |
-| Preparar o ambiente, testar, publicar                                 | `docs/contributing.md`                                     |
-| Acrescentar um componente                                             | `projects/toolkit/components/README.md`                    |
-| Acrescentar um layout/shell                                           | `projects/toolkit/layouts/README.md`                       |
-| Acrescentar uma página                                                | `projects/toolkit/pages/README.md`                         |
-| Mexer em `/core`                                                      | `projects/toolkit/core/README.md`                          |
-| Mexer em `/theme`                                                     | `projects/toolkit/theme/README.md`                         |
-| Mexer em `/services`                                                  | `projects/toolkit/services/README.md`                      |
-| Migrar um modelo de `src/app/*-models/` para a toolkit                | `/migrar-recurso` + `projects/toolkit/RESOURCE-MIGRATE.md` |
-| Criar um recurso novo: do zero (com uma biblioteca de referência), de uma documentação, ou migrado | `/criar-recurso` + `projects/toolkit/RESOURCE-MIGRATE.md` |
-| Mexer no `AGENTS.md` do pacote ou no gerador `ai-context`             | `docs/ai-context.md`                                       |
-| Publicar uma versão nova                                              | `/publicar` + `docs/contributing.md`                       |
+| Vais...                                                                                            | Lê primeiro                                                |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Perceber o estado geral do projecto, antes de mexer em qualquer coisa                              | `.claude/PROJECT_OVERVIEW.md`                              |
+| Saber o que já está feito e o que vem a seguir                                                     | `.claude/ROADMAP.md`                                       |
+| Ver se um problema que encontraste já é conhecido                                                  | `.claude/KNOWN-BUGS.md`                                    |
+| Decidir se precisas de perguntar ao humano antes de continuar                                      | `.claude/MISSING-INFO.md`                                  |
+| Instalar a toolkit num projecto consumidor                                                         | `INSTALL.md`                                               |
+| Perceber a arquitectura em profundidade (porquê, não só o quê)                                     | `docs/architecture.md`                                     |
+| Mexer em tokens, cascata, Theme Studio                                                             | `docs/theming.md`                                          |
+| Criar ou estender um plugin de serviço                                                             | `docs/plugins.md`                                          |
+| Preparar o ambiente, testar, publicar                                                              | `docs/contributing.md`                                     |
+| Acrescentar um componente                                                                          | `projects/toolkit/components/README.md`                    |
+| Acrescentar um layout/shell                                                                        | `projects/toolkit/layouts/README.md`                       |
+| Acrescentar uma página                                                                             | `projects/toolkit/pages/README.md`                         |
+| Mexer em `/core`                                                                                   | `projects/toolkit/core/README.md`                          |
+| Mexer em `/theme`                                                                                  | `projects/toolkit/theme/README.md`                         |
+| Mexer em `/services`                                                                               | `projects/toolkit/services/README.md`                      |
+| Migrar um modelo de `src/app/*-models/` para a toolkit                                             | `/migrar-recurso` + `projects/toolkit/RESOURCE-MIGRATE.md` |
+| Criar um recurso novo: do zero (com uma biblioteca de referência), de uma documentação, ou migrado | `/criar-recurso` + `projects/toolkit/RESOURCE-MIGRATE.md`  |
+| Mexer no `AGENTS.md` do pacote ou no gerador `ai-context`                                          | `docs/ai-context.md`                                       |
+| Publicar uma versão nova                                                                           | `/publicar` + `docs/contributing.md`                       |
 
 ## Antes de dar por terminada qualquer alteração
 
@@ -80,17 +80,17 @@ não está terminada enquanto os ficheiros de documentação afectados não
 reflectirem o novo estado**. Actualiza-os no mesmo trabalho (e, se houver
 commits, no mesmo commit ou num commit `docs(...)` imediato) — nunca "depois".
 
-| Se a alteração...                                                         | Actualiza                                                                                  |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| acrescenta/remove um componente, layout, página, entry point ou plugin    | `.claude/PROJECT_OVERVIEW.md` (mapa, listas, contagens) e `.claude/ROADMAP.md` (feito/em falta, testes) |
-| conclui, adia ou acrescenta uma fase ou item planeado                     | `.claude/ROADMAP.md` (incluindo "Ordem sugerida" e a data da última actualização)          |
-| corrige um bug listado, ou descobre um novo bug por corrigir              | `.claude/KNOWN-BUGS.md` (remover o corrigido) + `.claude/PROJECT_OVERVIEW.md`, "Bugs já resolvidos" (acrescentar com causa e correcção) |
-| fica bloqueada por informação que só o humano tem                         | `.claude/MISSING-INFO.md`                                                                  |
-| migra ou cria um recurso (`/migrar-recurso`, `/criar-recurso`)            | `projects/toolkit/RESOURCE-MIGRATE.md`, o `README.md` do recurso e o índice de componentes |
-| muda comportamento, API pública ou tokens                                 | o `README.md` do entry point/recurso, `docs/*` relevante e `CHANGELOG.md` (`[Não publicado]`) |
-| muda o `ng add`, os schematics, `exports` ou o processo de instalação      | `INSTALL.md` e, se for um passo manual, `.claude/KNOWN-BUGS.md`                            |
-| muda `tools/`, scripts do `package.json`, CI ou o processo de release      | `docs/contributing.md`, `.claude/PROJECT_OVERVIEW.md` (tabela de `tools/`) e a skill `/publicar` |
-| acrescenta ou remove regras, ficheiros de documentação ou skills          | este ficheiro (`.claude/CLAUDE.md`), incluindo a tabela "Onde ler, por tarefa"             |
+| Se a alteração...                                                      | Actualiza                                                                                                                               |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| acrescenta/remove um componente, layout, página, entry point ou plugin | `.claude/PROJECT_OVERVIEW.md` (mapa, listas, contagens) e `.claude/ROADMAP.md` (feito/em falta, testes)                                 |
+| conclui, adia ou acrescenta uma fase ou item planeado                  | `.claude/ROADMAP.md` (incluindo "Ordem sugerida" e a data da última actualização)                                                       |
+| corrige um bug listado, ou descobre um novo bug por corrigir           | `.claude/KNOWN-BUGS.md` (remover o corrigido) + `.claude/PROJECT_OVERVIEW.md`, "Bugs já resolvidos" (acrescentar com causa e correcção) |
+| fica bloqueada por informação que só o humano tem                      | `.claude/MISSING-INFO.md`                                                                                                               |
+| migra ou cria um recurso (`/migrar-recurso`, `/criar-recurso`)         | `projects/toolkit/RESOURCE-MIGRATE.md`, o `README.md` do recurso e o índice de componentes                                              |
+| muda comportamento, API pública ou tokens                              | o `README.md` do entry point/recurso, `docs/*` relevante e `CHANGELOG.md` (`[Não publicado]`)                                           |
+| muda o `ng add`, os schematics, `exports` ou o processo de instalação  | `INSTALL.md` e, se for um passo manual, `.claude/KNOWN-BUGS.md`                                                                         |
+| muda `tools/`, scripts do `package.json`, CI ou o processo de release  | `docs/contributing.md`, `.claude/PROJECT_OVERVIEW.md` (tabela de `tools/`) e a skill `/publicar`                                        |
+| acrescenta ou remove regras, ficheiros de documentação ou skills       | este ficheiro (`.claude/CLAUDE.md`), incluindo a tabela "Onde ler, por tarefa"                                                          |
 
 Regras:
 

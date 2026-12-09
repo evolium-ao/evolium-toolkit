@@ -185,11 +185,11 @@ emite `crud:hook-error` no barramento de eventos.
 
 **Hooks prontos**
 
-| Hook                              | Faz                                                                                                                                                                     |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hook                              | Faz                                                                                                                                                                                                                               |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `crudToasts(messages?)`           | Aviso de sucesso em cada escrita (um toast, `EvoToastService`, que não bloqueia) e de erro (um modal, `EvoModalService`). Não repete um erro já mostrado no formulário. Usa `inject()`: global pela fábrica `() => crudToasts()`. |
-| `crudSoftDelete(field = 'ativo')` | Troca o DELETE por `PATCH urls.update(id)` com `{ [field]: false }`.                                                                                                    |
-| `crudInvalidate(...queryKeys)`    | Invalida outras `queryKey`s (painéis, contadores) depois de cada escrita.                                                                                               |
+| `crudSoftDelete(field = 'ativo')` | Troca o DELETE por `PATCH urls.update(id)` com `{ [field]: false }`.                                                                                                                                                              |
+| `crudInvalidate(...queryKeys)`    | Invalida outras `queryKey`s (painéis, contadores) depois de cada escrita.                                                                                                                                                         |
 
 ### Outros exports
 
