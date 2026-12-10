@@ -1,5 +1,5 @@
 import { Rule, SchematicContext, Tree, chain, noop } from '@angular-devkit/schematics';
-import { addRootProvider } from '@schematics/angular/utility';
+import { addRootProvider, updateWorkspace } from '@schematics/angular/utility';
 import { JSONFile } from '@schematics/angular/utility/json-file';
 import { posix } from 'node:path';
 import { TOOLKIT } from './constants';
@@ -52,7 +52,35 @@ export function addSeo(opcoes: OpcoesSeo, projecto: Projecto): Rule {
           ]),
     activarJson(),
     ligarPrebuild(caminhoConfig),
+    permitirHost(opcoes.siteUrl, projecto.nome),
   ]);
+}
+
+/**
+ * Num projecto com SSR, acrescenta o host do `--site-url` (e `localhost`) a
+ * `security.allowedHosts`. Sem isto o `@angular/ssr` recusa o domínio e cai
+ * para render no cliente sem erro visível: os robôs das redes sociais recebem
+ * o `index.html` genérico.
+ *
+ * Só hosts concretos: nunca `*` nem curingas de túnel, que abririam a porta a
+ * SSRF. Com `"auto"` o `evo-seo` avisa e sugere-os para desenvolvimento.
+ */
+function permitirHost(siteUrl: string | undefined, nomeProjecto: string): Rule {
+  let host: string;
+  try {
+    host = new URL(siteUrl?.trim() ?? '').hostname;
+  } catch {
+    return noop(); // sem --site-url, "auto" ou inválido
+  }
+  return updateWorkspace((workspace) => {
+    const opcoes = workspace.projects.get(nomeProjecto)?.targets.get('build')?.options;
+    if (!opcoes || !(opcoes['server'] || opcoes['ssr'] || opcoes['outputMode'] === 'server'))
+      return;
+    const seguranca = (opcoes['security'] ?? {}) as { allowedHosts?: string[] };
+    const actuais = seguranca.allowedHosts ?? [];
+    const hosts = [...new Set([...actuais, 'localhost', host])];
+    if (hosts.length !== actuais.length) opcoes['security'] = { ...seguranca, allowedHosts: hosts };
+  });
 }
 
 function criarConfig(opcoes: OpcoesSeo, projecto: Projecto, caminho: string): Rule {

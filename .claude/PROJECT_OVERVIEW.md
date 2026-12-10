@@ -78,7 +78,8 @@ projects/toolkit/
 │   ├── seo.model.ts             EvoSeoConfig (= seo.config.json), EVO_SEO_CONFIG
 │   ├── seo-resolve.ts           função PURA: URL + config → tags (testável sem DOM)
 │   ├── evo-seo.ts               escreve no <head> (Meta/Title/DOCUMENT, SSR-safe)
-│   └── provide-evo-seo.ts       provideEvoSeo() + EvoSeoTitleStrategy
+│   ├── provide-evo-seo.ts       provideEvoSeo() + EvoSeoTitleStrategy (+ segue o ResolveEnd)
+│   └── not-found.ts             injectEvoNotFound(): HTTP 404 no SSR + noindex
 ├── bin/
 │   ├── evo-seo.mjs              CLI do prebuild do consumidor: robots, sitemap, index.html, check
 │   └── evo-seo-lib.mjs          partes puras do CLI (testadas em tools/evo-seo-lib.spec.mjs)
@@ -325,3 +326,12 @@ Estes já estão corrigidos — registados aqui para quem tocar de novo nestas
     formatados. No Windows com `core.autocrlf=true`, o `prettier --check .` dá
     falsos positivos (a árvore de trabalho está em CRLF e o `.prettierrc`
     espera LF). Usar `--end-of-line auto` localmente; o índice continua em LF.
+14. **`EvoSeo.set()` no construtor de uma página perdia-se** (0.5.0, apanhado por
+    um consumidor real com SSR). O router cria o componente durante a activação e
+    só depois chama `TitleStrategy.updateTitle()`, cujo `applyRoute()` reiniciava
+    o contexto. Correcção: o `provideEvoSeo()` segue os eventos do router; a
+    partir do `ResolveEnd` os `set()` ficam pendentes e o `applyRoute()` aplica-os
+    (o `NavigationCancel`/`Error`/`Skipped` descarta-os). O `EvoSeo` **não** pode
+    injectar o `Router` (ciclo `Router` → `TitleStrategy` → `EvoSeo` → `Router`):
+    a subscrição vive num `provideEnvironmentInitializer`. Para páginas
+    dinâmicas o README recomenda `resolve: { seo }`, que é determinístico no SSR.

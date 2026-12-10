@@ -23,7 +23,10 @@ A omissão é **não**: um projecto só fica visível ao público se alguém dis
 Para mudar de ideias depois, basta trocar `indexable` no `seo.config.json`.
 
 Opções sem pergunta: `--site-url=https://exemplo.ao` e `--site-name="Nome"`. Sem
-`--site-url` fica o URL de exemplo, e o `evo-seo` avisa até ser trocado.
+`--site-url` fica o URL de exemplo, e o `evo-seo` avisa até ser trocado. Num projecto
+com SSR, o host do `--site-url` (e `localhost`) entra em `security.allowedHosts` do
+`angular.json`. `--site-url=auto` usa a origem de cada pedido (ver
+[Domínio automático](#domínio-automático-siteurl-auto)).
 
 Instalação manual:
 
@@ -60,7 +63,7 @@ põe-no).
       "keywords": ["loja online", "comprar em Luanda"]
     },
     "/precos": { "title": "Preços", "description": "…" },
-    "/artigos/:id": { "type": "article" }
+    "/artigos/:id": { "type": "article", "source": "src/app/data/artigos.json" }
   },
   "exclude": ["/auth", "/painel"],
   "outDir": "public",
@@ -72,9 +75,10 @@ põe-no).
 | Campo                       | Para quê                                                                                                                                                                                         |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `indexable`                 | `false` = projecto privado: `noindex,nofollow` em tudo, sem sitemap.                                                                                                                             |
-| `site.url`                  | Domínio público, base do canónico, do sitemap e das imagens.                                                                                                                                     |
+| `site.url`                  | Domínio público, base do canónico, do sitemap e das imagens. `"auto"`: a origem do pedido (ver abaixo).                                                                                          |
 | `site.titleTemplate`        | `%s` é o título da página. A página cujo título é o nome do site fica só com o nome.                                                                                                             |
-| `pages`                     | SEO por caminho. `:param` serve páginas dinâmicas (texto em runtime, ver `EvoSeo.set()`).                                                                                                        |
+| `pages`                     | SEO por caminho. `:param` serve páginas dinâmicas (texto em runtime, ver [Páginas dinâmicas](#páginas-dinâmicas)).                                                                               |
+| `pages[…].source`           | Só em `:param`, só para o CLI: ficheiro JSON com um array; cada item dá uma entrada no sitemap (`:slug` ← `item.slug`, ou o próprio item se for texto).                                          |
 | `pages[…].noindex`          | Esta página não se indexa, mesmo num site indexável.                                                                                                                                             |
 | `pages[…].jsonLd`           | JSON-LD extra (ex.: `Article`, `BreadcrumbList`). `WebSite` e `Organization` já vão em todas as páginas.                                                                                         |
 | `exclude`                   | Prefixos nunca indexados (`noindex`, sem canónico nem JSON-LD, fora do sitemap). **Sem** `Disallow` no robots.txt: o robô tem de chegar à página para ler o `noindex`, e o robots.txt é público. |
@@ -91,31 +95,87 @@ SSR), escreve no `<head>`: `<title>`, `description`, `keywords`, `robots`, `og:*
 `twitter:*`, `<link rel="canonical">` e um `<script type="application/ld+json">`. O
 canónico e o JSON-LD são procurados antes de criados (sem duplicados na hidratação).
 
-Páginas cujo SEO depende de dados carregados (um artigo, um produto):
+`data.seo` numa rota (opcional; prefira `pages` no `seo.config.json`, que o CLI consegue verificar):
 
 ```ts
-import { EvoSeo } from '@evolium-kit/toolkit/seo';
+{ path: 'sobre', title: 'Sobre nós', component: Sobre, data: { seo: { description: '…' } satisfies EvoSeoPage } }
+```
 
+### Páginas dinâmicas
+
+Para um artigo ou um produto, **use um resolver com a chave `seo`**. O router junta o
+resultado ao `data.seo` antes de a navegação terminar, por isso o SEO fica certo no
+HTML do SSR (o que os robôs das redes sociais lêem), sem depender da ordem de execução:
+
+```ts
+import { ResolveFn } from '@angular/router';
+import { EvoSeoPage } from '@evolium-kit/toolkit/seo';
+
+const seoDoProduto: ResolveFn<EvoSeoPage> = async (rota) => {
+  const p = await inject(Produtos).porSlug(rota.paramMap.get('slug')!);
+  return { title: p.nome, description: p.resumo, image: p.foto, imageAlt: p.nome };
+};
+
+{ path: 'produtos/:slug', component: ProdutoPage, resolve: { seo: seoDoProduto } }
+```
+
+Para dados que só chegam **depois** da navegação, `EvoSeo.set()`. Pode chamar-se no
+construtor da página (a navegação ainda não terminou; o `set()` é guardado e aplicado
+no fim) ou num `effect()`. Vale até à navegação seguinte:
+
+```ts
 export class ArtigoPage {
   private readonly seo = inject(EvoSeo);
 
   constructor() {
     effect(() => {
       const artigo = this.artigo();
-      if (artigo)
-        this.seo.set({ title: artigo.titulo, description: artigo.resumo, image: artigo.capa });
+      if (artigo) this.seo.set({ title: artigo.titulo, description: artigo.resumo });
     });
   }
 }
 ```
 
-O `set()` vale até à navegação seguinte.
+No SSR, um `set()` depois de a navegação terminar só entra no HTML se os dados
+chegarem antes de o Angular serializar a página; o resolver não tem esse risco.
 
-`data.seo` numa rota (opcional; prefira `pages` no `seo.config.json`, que o CLI consegue verificar):
+Para o sitemap incluir as páginas dinâmicas, `source` na entrada `:param` do
+`seo.config.json` (ver a tabela acima).
+
+### Página não encontrada
+
+`injectEvoNotFound()` no componente da rota `**`: no SSR a resposta sai com **HTTP
+404**, e a página leva `noindex,nofollow` (sem canónico nem JSON-LD), para os robôs não
+indexarem endereços que não existem:
 
 ```ts
-{ path: 'sobre', title: 'Sobre nós', component: Sobre, data: { seo: { description: '…' } satisfies EvoSeoPage } }
+export class NaoEncontrada {
+  constructor() {
+    injectEvoNotFound({ title: 'Página não encontrada' });
+  }
+}
 ```
+
+### Domínio automático (`site.url: "auto"`)
+
+Com `"auto"`, os URLs absolutos (canónico, `og:url`, `og:image`, JSON-LD) usam a origem
+de onde a página foi pedida: o mesmo build serve um túnel (`*.trycloudflare.com`), o
+staging e a produção.
+
+- **No SSR**, a origem vem do `REQUEST`, já com os `X-Forwarded-Proto`/`X-Forwarded-Host`
+  em que o `@angular/ssr` confia, e só para hosts em `security.allowedHosts` (ou
+  `NG_ALLOWED_HOSTS`). Um host fora da lista cai para render no cliente — o `evo-seo`
+  avisa. Curingas de túnel (`"*.trycloudflare.com"`) só em desenvolvimento.
+- **No browser**, vem do `location`.
+- **Sem pedido** (prerender, `CommonEngine`), vem da variável de ambiente `SITE_URL`;
+  sem ela, os URLs saem relativos. Por isso, com `"auto"`, prefira
+  `RenderMode.Server` (o `evo-seo` avisa se houver rotas em `Prerender`).
+- **O CLI** precisa de um domínio fixo para o `sitemap.xml` e a linha `Sitemap:` do
+  `robots.txt`: `SITE_URL=https://loja.ao npm run build`. Sem `SITE_URL`, não gera o
+  sitemap e avisa.
+
+Com um domínio real no `site.url`, o host do pedido é ignorado (canónico estável). No
+CLI, `SITE_URL` sobrepõe-se também a um domínio real, sem editar o `seo.config.json`.
 
 **Projecto com `TitleStrategy` própria:** `provideEvoSeo()` substitui a por omissão.
 Quem já tem uma deve estendê-la e chamar `inject(EvoSeo).applyRoute(snapshot.url, título, dados)`.
@@ -127,10 +187,21 @@ aplicação em `projects/<app>/`, `evo-seo --config projects/<app>/seo.config.js
 porque o npm corre o `prebuild` na raiz), por isso cada
 `npm run build` (local ou no CI) mantém o SEO a par do projecto:
 
-1. gera `robots.txt` e `sitemap.xml` em `outDir`;
+1. gera `robots.txt` e `sitemap.xml` em `outDir` (com as páginas de cada `source`);
 2. escreve as tags por omissão no `index.html`, entre `<!-- evo-seo:inicio … -->` e `<!-- evo-seo:fim -->`;
 3. compara as rotas de `app.routes.ts` com `pages` e lista o que falta, uma linha por problema.
    Quando está tudo bem, não imprime nada.
+
+Também assinala o que parte a pré-visualização nas redes sociais **sem erro visível**:
+
+- imagem de partilha em WebP, SVG ou AVIF, acima de ~300 KB, ou que não existe em
+  `public/` (o WhatsApp não a mostra);
+- num projecto com SSR, o host do `site.url` fora de `security.allowedHosts` do
+  `angular.json` — o `@angular/ssr` cai para render no cliente e os robôs vêem o
+  `index.html` genérico (o CLI junta o `NG_ALLOWED_HOSTS` do ambiente, como o
+  `@angular/ssr`; um `allowedHosts` passado no `server.ts` não o vê);
+- rotas em `RenderMode.Prerender` com o domínio de exemplo ou `"auto"` sem `SITE_URL`:
+  o HTML gerado no build fica com URLs errados.
 
 ```
 [evo-seo] 2 a rever (seo.config.json):
@@ -148,6 +219,9 @@ entrada em `pages` e correr `npx evo-seo`.**
 | `--check`    | Só verifica, não escreve.                                    |
 | `--strict`   | Sai com código 1 se houver problemas (para o CI).            |
 | `--quiet`    | Não diz que ficheiros actualizou.                            |
+
+A variável de ambiente `SITE_URL` sobrepõe o `site.url` (obrigatória com `"auto"` para
+haver sitemap).
 
 Só toca no que ele próprio gerou: um `robots.txt` ou `sitemap.xml` escrito à mão fica
 como está (com um aviso). O `prebuild` só corre com `npm run build`, não com `ng build`.
@@ -176,6 +250,8 @@ Rotas que o CLI não consegue ler sem executar código: spreads (`...evoAuthRout
 | `provideEvoSeo(config)`                                                                 | função  | Regista a configuração e a `EvoSeoTitleStrategy`.             |
 | `EvoSeo`                                                                                | serviço | `set(pagina)`, `applyRoute(url, título?, dados?)`, `current`. |
 | `EvoSeoTitleStrategy`                                                                   | classe  | A `TitleStrategy` que aplica o SEO a cada navegação.          |
+| `injectEvoNotFound(página?)`                                                            | função  | HTTP 404 no SSR + `noindex`, para a página da rota `**`.      |
+| `SEO_SITE_URL_AUTO`                                                                     | const   | `"auto"`: valor de `site.url` que usa a origem do pedido.     |
 | `resolveSeo()`                                                                          | função  | Pura: resolve as tags de um URL (útil em testes e no SSR).    |
 | `normalizeSeoPath`, `findSeoPage`, `isSeoExcluded`, `absoluteSeoUrl`, `serializeJsonLd` | funções | Auxiliares puras usadas por `resolveSeo()`.                   |
 | `EvoSeoConfig`, `EvoSeoSite`, `EvoSeoPage`, `EvoSeoTags`, `EvoJsonLd`                   | tipos   | A forma do `seo.config.json` e do resultado.                  |

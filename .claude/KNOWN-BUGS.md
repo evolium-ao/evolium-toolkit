@@ -193,6 +193,22 @@ passar a ter um `--evo-focus-ring-width` não nulo.
 
 ---
 
+## 🔴 `EvoTextField` com erro desactualizado depois de `enable({ emitEvent: false })` — por confirmar
+
+**Onde:** `projects/toolkit/components/src/lib/text-field/`
+
+**Reportado** em 2026-12-10 por um consumidor real (a loja do TODO de SEO), **ainda
+não reproduzido aqui.** Segundo o relato, o componente só actualiza a mensagem de
+erro quando o controlo emite eventos; um `enable({ emitEvent: false })` (ou outra
+mudança de estado sem eventos) deixa o erro antigo à vista.
+
+**Para corrigir:** reproduzir num teste (`FormControl` desactivado com erro →
+`enable({ emitEvent: false })` → ver a mensagem). Se se confirmar, reagir também ao
+`statusChanges`/`events` do controlo, ou documentar a limitação no README do
+componente.
+
+---
+
 ## 🔴 Inconsistência de nomes entre workspace, projecto Angular e repositório
 
 **Onde:** `package.json` (raiz), `angular.json`

@@ -27,11 +27,25 @@ export interface EvoSeoPage {
   readonly noindex?: boolean;
   /** JSON-LD extra desta página (ex.: `Article`, `BreadcrumbList`). */
   readonly jsonLd?: EvoJsonLd | readonly EvoJsonLd[];
+  /**
+   * Só para o CLI, numa entrada com `:param`: ficheiro JSON (relativo ao
+   * `seo.config.json`) com um array de itens. Cada item dá uma entrada no
+   * sitemap, com cada `:nome` trocado por `item.nome` (ou pelo próprio item,
+   * se for texto).
+   */
+  readonly source?: string;
 }
+
+/** Valor de `site.url` que usa a origem do pedido (ver `EvoSeoSite.url`). */
+export const SEO_SITE_URL_AUTO = 'auto';
 
 /** Dados do site, comuns a todas as páginas. */
 export interface EvoSeoSite {
-  /** URL público, sem barra no fim: `https://exemplo.ao`. Base do canónico e das imagens. */
+  /**
+   * URL público, sem barra no fim: `https://exemplo.ao`. Base do canónico e das
+   * imagens. `"auto"` usa a origem do pedido (útil com túneis e staging); o
+   * CLI usa então a variável de ambiente `SITE_URL` para o sitemap.
+   */
   readonly url: string;
   /** Nome do site (`og:site_name`, JSON-LD). */
   readonly name: string;

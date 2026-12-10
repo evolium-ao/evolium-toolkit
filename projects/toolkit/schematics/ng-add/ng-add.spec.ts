@@ -182,6 +182,40 @@ describe('ng-add', () => {
       expect(configDe(tree)).toContain('provideEvoSeo(seoConfig)');
     });
 
+    it('com SSR: escreve o host do --site-url (e localhost) em security.allowedHosts', async () => {
+      const ws = ler(app, '/angular.json');
+      ws.projects.demo.architect.build.options.outputMode = 'server';
+      app.overwrite('/angular.json', JSON.stringify(ws, null, 2));
+
+      const tree = await runner.runSchematic(
+        'ng-add',
+        { ...OPCOES, seo: true, siteUrl: 'https://loja.ao' },
+        app,
+      );
+      const opcoes = ler(tree, '/angular.json').projects.demo.architect.build.options;
+      expect(opcoes.security.allowedHosts).toEqual(['localhost', 'loja.ao']);
+    });
+
+    it('--site-url=auto fica "auto" e não toca no allowedHosts; sem SSR também não', async () => {
+      const tree = await runner.runSchematic(
+        'ng-add',
+        { ...OPCOES, seo: true, siteUrl: 'auto' },
+        app,
+      );
+      expect(seoConfig(tree).site.url).toBe('auto');
+      expect(
+        ler(tree, '/angular.json').projects.demo.architect.build.options.security,
+      ).toBeUndefined();
+
+      const semSsr = await runner.runSchematic(
+        'ng-add',
+        { ...OPCOES, seo: true, siteUrl: 'https://loja.ao' },
+        app,
+      );
+      const opcoes = ler(semSsr, '/angular.json').projects.demo.architect.build.options;
+      expect(opcoes.security).toBeUndefined();
+    });
+
     it('activa resolveJsonModule e liga o evo-seo ao prebuild', async () => {
       const tree = await runner.runSchematic('ng-add', { ...OPCOES, seo: true }, app);
       expect(tree.readText('/tsconfig.json')).toMatch(/"resolveJsonModule":\s*true/);

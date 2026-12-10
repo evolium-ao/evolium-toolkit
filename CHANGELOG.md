@@ -5,6 +5,41 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+Melhorias ao SEO vindas do primeiro projecto real com SSR (uma loja).
+
+### Acrescentado
+
+- **`site.url: "auto"`** no `seo.config.json`: os URLs absolutos (canónico, `og:url`,
+  `og:image`, JSON-LD) usam a origem do pedido — o `REQUEST` no SSR (com os
+  `X-Forwarded-*` em que o `@angular/ssr` confia e o host já validado contra
+  `allowedHosts`), o `location` no browser, a variável `SITE_URL` no prerender. O mesmo
+  build serve túnel, staging e produção. `ng add --site-url=auto` também o aceita.
+- **`SITE_URL`** no CLI `evo-seo`: sobrepõe o `site.url` sem editar o config. Com
+  `"auto"` e sem `SITE_URL`, o CLI não gera o sitemap e avisa.
+- **`injectEvoNotFound()`**: HTTP 404 no SSR (`RESPONSE_INIT`) e `noindex` para a página
+  da rota `**`.
+- **`source` em `pages["/x/:param"]`**: ficheiro JSON com um array; cada item dá uma
+  entrada no `sitemap.xml`.
+- **Novos avisos do `evo-seo`**, para o que parte a pré-visualização nas redes sociais sem
+  erro visível: host do site fora de `security.allowedHosts` num projecto com SSR (cai
+  para render no cliente); rotas em `Prerender` com o domínio de exemplo ou `"auto"` sem
+  `SITE_URL`; imagens de partilha em WebP/SVG/AVIF, acima de ~300 KB ou em falta em
+  `public/`.
+- **`ng add`**: num projecto com SSR, escreve o host do `--site-url` (e `localhost`) em
+  `security.allowedHosts` do `angular.json`.
+
+### Corrigido
+
+- **`EvoSeo.set()` no construtor da página perdia-se.** O componente é criado antes de
+  a navegação terminar, e o `applyRoute()` do fim da navegação apagava o `set()`. Agora
+  os `set()` feitos a partir do `ResolveEnd` pertencem à página nova e sobrevivem.
+- O `evo-seo` aceita um `seo.config.json` com BOM (Bloco de Notas, PowerShell).
+
+### Documentação
+
+- O README do `/seo` recomenda `resolve: { seo }` para páginas dinâmicas (determinístico
+  no SSR); `set()` fica para dados que chegam depois da navegação.
+
 ## [0.5.0] - 2026-12-09
 
 ### Acrescentado

@@ -144,6 +144,11 @@ ao `package.json`. A partir daí, cada `npm run build` gera o `robots.txt` e o
 Responder "não" **não** é ficar sem SEO: é o projecto activamente fora dos motores
 de busca. Para indicar o domínio logo na instalação:
 `ng add @evolium-kit/toolkit --seo --site-url=https://loja.ao --site-name="Loja"`.
+Num projecto com SSR, o host do `--site-url` entra também em
+`security.allowedHosts` do `angular.json` (sem ele, o SSR cai para render no
+cliente e as pré-visualizações nas redes sociais ficam genéricas). Com
+`--site-url=auto`, os URLs usam a origem de cada pedido, e o build precisa de
+`SITE_URL=https://…` para gerar o sitemap.
 Detalhes em `node_modules/@evolium-kit/toolkit/seo/README.md`.
 
 E, se respondeste "sim" ao Claude Code, cria na raiz

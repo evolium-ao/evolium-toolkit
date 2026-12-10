@@ -4,7 +4,7 @@ O que está feito, o que falta, e a ordem sugerida. Actualizar sempre que uma
 fase muda de estado — este ficheiro serve para não repetir trabalho já feito
 nem esquecer o que falta.
 
-_Última actualização: 2026-12-09, sobre a versão **0.5.0** (entry point **`/seo`** e CLI `evo-seo`; release no PR #7). A **0.4.0** foi a primeira publicada no **npm público**._
+_Última actualização: 2026-12-10, sobre a versão **0.5.0** (entry point **`/seo`** e CLI `evo-seo`; release no PR #7), mais melhorias ao `/seo` por publicar. A **0.4.0** foi a primeira publicada no **npm público**._
 
 ## Feito
 
@@ -31,9 +31,9 @@ _Última actualização: 2026-12-09, sobre a versão **0.5.0** (entry point **`/
 `EvoPagination`, `EvoDrawer` (+ `EvoDrawerService`), `EvoMenu`, `EvoTabs`,
 `EvoProgressBar`, `EvoTooltip`, `EvoToast` (`EvoToastService`).
 
-Testes: **632** na library (`test:lib`, 34 ficheiros) + **46** nos schematics
-(3 ficheiros) + **42** nas ferramentas (`test:tools`, 3 ficheiros, inclui o
-`evo-seo`), verificados em 2026-12-09.
+Testes: **640** na library (`test:lib`, 34 ficheiros) + **48** nos schematics
+(3 ficheiros) + **53** nas ferramentas (`test:tools`, 3 ficheiros, inclui o
+`evo-seo`), verificados em 2026-12-10.
 
 **Publicado:** `0.1.0` (2026-09-23), `0.1.1` (2026-09-24, correcção do
 `ng add`/Theme Studio — ver `.claude/PROJECT_OVERVIEW.md`, bug #10), depois
@@ -147,6 +147,15 @@ mock em `src/app/`. Não existe nenhuma API real a implementar
    confirmar o anel de foco do `EvoSwitch` e do `EvoButton` (ver `.claude/KNOWN-BUGS.md`)
 5. Migrar `Validacao.service.ts` e decidir o destino do `whapper-auth-background`
 6. Decidir se a Fase 8 (agentes + MCP) ainda avança, com o utilizador
-7. Publicar o `/seo` (`/publicar`, versão minor: entry point novo + pergunta nova no `ng add`).
-   Candidatos depois: migração `ng update` para projectos já instalados (hoje correm
-   `ng add` de novo ou criam o `seo.config.json` à mão) e `lastmod` opcional por página
+7. ~~Publicar o `/seo`~~ — feito na 0.5.0. **Por publicar** (2026-12-10, `[Não publicado]`
+   no `CHANGELOG.md`): `site.url: "auto"` + `SITE_URL`, `injectEvoNotFound()`, `source`
+   para o sitemap, avisos de `allowedHosts`/`Prerender`/imagens no `evo-seo`,
+   `allowedHosts` no `ng add` e a correcção do `set()` no construtor — versão minor.
+   Candidatos depois (do TODO do primeiro consumidor, deixados de fora de propósito
+   para não sobrecarregar o módulo): imagem de partilha gerada a partir do logótipo e
+   conversão de imagens para JPG (precisariam do `sharp`, dependência nativa);
+   `evo-seo check --live <url>` (pedir as páginas como o robô do WhatsApp); `map` de
+   campos do `source` para o runtime; `og:image:width/height`. Fora do `/seo`, no mesmo
+   TODO: `EvoLoginPage` sem link de registo + `authPlugin({ mock: true })`, e os
+   componentes `evo-carousel`, `evo-quantity`, `evoInfiniteScroll`. Também:
+   migração `ng update` para projectos já instalados e `lastmod` opcional por página

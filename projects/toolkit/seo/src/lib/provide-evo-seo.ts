@@ -1,5 +1,20 @@
-import { EnvironmentProviders, Injectable, inject, makeEnvironmentProviders } from '@angular/core';
-import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
+import {
+  DestroyRef,
+  EnvironmentProviders,
+  Injectable,
+  inject,
+  makeEnvironmentProviders,
+  provideEnvironmentInitializer,
+} from '@angular/core';
+import {
+  NavigationCancel,
+  NavigationError,
+  NavigationSkipped,
+  ResolveEnd,
+  Router,
+  RouterStateSnapshot,
+  TitleStrategy,
+} from '@angular/router';
 import { EvoSeo } from './evo-seo';
 import { EVO_SEO_CONFIG, EvoSeoConfig, EvoSeoPage } from './seo.model';
 
@@ -47,5 +62,26 @@ export function provideEvoSeo(config: EvoSeoConfig): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: EVO_SEO_CONFIG, useValue: config },
     { provide: TitleStrategy, useClass: EvoSeoTitleStrategy },
+    provideEnvironmentInitializer(seguirNavegacoes),
   ]);
+}
+
+/**
+ * Diz ao `EvoSeo` quando começa a página nova: no `ResolveEnd` (depois dos
+ * guards e resolvers, antes de os componentes serem criados). Os `set()` a
+ * partir daí — incluindo no construtor da página — sobrevivem ao
+ * `applyRoute()` do fim da navegação.
+ */
+function seguirNavegacoes(): void {
+  const seo = inject(EvoSeo);
+  const sub = inject(Router).events.subscribe((evento) => {
+    if (evento instanceof ResolveEnd) seo.beginNavigation();
+    else if (
+      evento instanceof NavigationCancel ||
+      evento instanceof NavigationError ||
+      evento instanceof NavigationSkipped
+    )
+      seo.cancelNavigation();
+  });
+  inject(DestroyRef).onDestroy(() => sub.unsubscribe());
 }

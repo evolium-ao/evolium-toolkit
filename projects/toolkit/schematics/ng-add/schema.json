@@ -38,7 +38,7 @@
     },
     "siteUrl": {
       "type": "string",
-      "description": "URL público do site, para o canónico e o sitemap (ex.: https://loja.ao). Sem ele, fica um exemplo que o evo-seo assinala."
+      "description": "URL público do site, para o canónico e o sitemap (ex.: https://loja.ao). \"auto\" usa a origem de cada pedido (túneis, staging) e SITE_URL no build. Sem ele, fica um exemplo que o evo-seo assinala. Num projecto com SSR, o host entra em security.allowedHosts."
     },
     "siteName": {
       "type": "string",

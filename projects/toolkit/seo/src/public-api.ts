@@ -10,3 +10,4 @@ export * from './lib/seo.model';
 export * from './lib/seo-resolve';
 export * from './lib/evo-seo';
 export * from './lib/provide-evo-seo';
+export * from './lib/not-found';

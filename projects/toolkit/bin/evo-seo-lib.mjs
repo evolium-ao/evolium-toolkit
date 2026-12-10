@@ -9,7 +9,7 @@
  * de `seo/src/lib/seo-resolve.ts` — se mudarem lá, mudam aqui.
  */
 
-/** @typedef {{ title?: string, description?: string, keywords?: string[], image?: string, noindex?: boolean }} Pagina */
+/** @typedef {{ title?: string, description?: string, keywords?: string[], image?: string, noindex?: boolean, source?: string }} Pagina */
 /** @typedef {{ url: string, name: string, description?: string, image?: string, locale?: string, twitter?: string }} Site */
 /** @typedef {{ indexable: boolean, site: Site, pages?: Record<string, Pagina>, exclude?: string[], outDir?: string, index?: string, routes?: string }} Config */
 
@@ -22,8 +22,31 @@ export const FIM_INDEX = '<!-- evo-seo:fim -->';
 /** URL de exemplo que o `ng add` escreve; o `check` avisa enquanto lá estiver. */
 export const URL_POR_CONFIGURAR = 'https://exemplo.ao';
 
+/** `site.url` que usa a origem do pedido em runtime; o CLI precisa então de `SITE_URL`. */
+export const URL_AUTO = 'auto';
+
 export const DESCRICAO_MIN = 120;
 export const DESCRICAO_MAX = 160;
+
+/** Acima disto o WhatsApp não mostra a imagem de partilha. */
+export const IMAGEM_MAX_BYTES = 300 * 1024;
+
+/**
+ * O `site.url` que o CLI usa: `SITE_URL` (variável de ambiente) sobrepõe o
+ * `seo.config.json` sem o editar. Devolve a configuração com esse URL.
+ * @param {Config} config
+ * @param {string | undefined} siteUrlAmbiente
+ * @returns {Config}
+ */
+export function comSiteUrl(config, siteUrlAmbiente) {
+  const url = siteUrlAmbiente?.trim().replace(/\/+$/, '');
+  return url ? { ...config, site: { ...config.site, url } } : config;
+}
+
+/** `true` se o CLI sabe o domínio (não é `"auto"` sem `SITE_URL`). @param {Config} config */
+export function temDominio(config) {
+  return config.site?.url !== URL_AUTO;
+}
 
 /** @param {string} url */
 export function normalizar(url) {
@@ -72,18 +95,54 @@ function escaparXml(texto) {
 }
 
 /**
- * Caminhos que entram no sitemap: estáticos (sem `:param`), não excluídos e
- * sem `noindex`. Vazio num projecto não indexável.
+ * Caminhos que entram no sitemap: estáticos, não excluídos e sem `noindex`,
+ * mais os de cada padrão `:param` com `source` (um por item). Vazio num
+ * projecto não indexável.
  * @param {Config} config
+ * @param {Record<string, unknown[]>} [fontes]  itens de cada `source`, por chave de `pages`
  */
-export function caminhosIndexaveis(config) {
+export function caminhosIndexaveis(config, fontes = {}) {
   if (!config.indexable) return [];
-  return Object.entries(config.pages ?? {})
-    .filter(
-      ([caminho, p]) => !caminho.includes(':') && !p.noindex && !excluido(config.exclude, caminho),
-    )
-    .map(([caminho]) => normalizar(caminho))
-    .sort();
+  /** @type {Set<string>} */
+  const caminhos = new Set();
+  for (const [chave, p] of Object.entries(config.pages ?? {})) {
+    if (p.noindex) continue;
+    const lista = chave.includes(':') ? expandirPadrao(chave, fontes[chave] ?? []) : [chave];
+    for (const c of lista) {
+      if (!excluido(config.exclude, c)) caminhos.add(normalizar(c));
+    }
+  }
+  return [...caminhos].sort();
+}
+
+/**
+ * Troca cada `:nome` de um padrão pelo valor do item: `item.nome`, ou o
+ * próprio item se for texto ou número. Itens sem algum dos valores ficam de
+ * fora. Os valores são codificados para URL.
+ * @param {string} padrao  ex.: `/produtos/:slug`
+ * @param {unknown[]} itens
+ */
+export function expandirPadrao(padrao, itens) {
+  /** @type {string[]} */
+  const caminhos = [];
+  for (const item of itens) {
+    let completo = true;
+    const caminho = padrao.replace(/:([A-Za-z_$][\w$]*)/g, (_, nome) => {
+      const valor =
+        typeof item === 'string' || typeof item === 'number'
+          ? item
+          : item && typeof item === 'object'
+            ? /** @type {Record<string, unknown>} */ (item)[nome]
+            : undefined;
+      if ((typeof valor !== 'string' && typeof valor !== 'number') || valor === '') {
+        completo = false;
+        return '';
+      }
+      return encodeURIComponent(String(valor));
+    });
+    if (completo) caminhos.push(caminho);
+  }
+  return caminhos;
 }
 
 /**
@@ -106,24 +165,25 @@ export function gerarRobots(config) {
   // Os `exclude` NÃO levam `Disallow`: pela mesma razão do projecto privado (o
   // robô tem de chegar à página para ler o `noindex`), e para não anunciar
   // num ficheiro público que caminhos como /painel existem.
+  // Sem domínio conhecido (`"auto"` sem `SITE_URL`) não há sitemap a apontar.
   return [
     CABECALHO,
     'User-agent: *',
     'Allow: /',
     '',
-    `Sitemap: ${absoluto(config.site.url, '/sitemap.xml')}`,
-    '',
+    ...(temDominio(config) ? [`Sitemap: ${absoluto(config.site.url, '/sitemap.xml')}`, ''] : []),
   ].join('\n');
 }
 
 /**
- * O sitemap.xml, ou `null` num projecto não indexável. Sem `lastmod`: uma data
- * que fosse sempre a do build seria pior do que nenhuma.
+ * O sitemap.xml, ou `null` num projecto não indexável ou sem domínio conhecido.
+ * Sem `lastmod`: uma data que fosse sempre a do build seria pior do que nenhuma.
  * @param {Config} config
+ * @param {Record<string, unknown[]>} [fontes]  ver `caminhosIndexaveis`
  */
-export function gerarSitemap(config) {
-  if (!config.indexable) return null;
-  const urls = caminhosIndexaveis(config).map(
+export function gerarSitemap(config, fontes) {
+  if (!config.indexable || !temDominio(config)) return null;
+  const urls = caminhosIndexaveis(config, fontes).map(
     (c) => `  <url><loc>${escaparXml(absoluto(config.site.url, c))}</loc></url>`,
   );
   return [
@@ -144,6 +204,10 @@ export function gerarSitemap(config) {
  * @param {Config} config
  */
 export function blocoIndex(config) {
+  // Com `"auto"` sem `SITE_URL` não há URL absoluto: og:url e og:image ficam
+  // para o runtime (que conhece a origem do pedido).
+  const abs = (/** @type {string | undefined} */ url) =>
+    url && temDominio(config) ? absoluto(config.site.url, url) : undefined;
   /** @type {[string, string, string | undefined][]} */
   const tags = config.indexable
     ? [
@@ -153,10 +217,10 @@ export function blocoIndex(config) {
         ['property', 'og:site_name', config.site.name],
         ['property', 'og:title', config.site.name],
         ['property', 'og:description', config.site.description],
-        ['property', 'og:url', absoluto(config.site.url, '/')],
+        ['property', 'og:url', abs('/')],
         ['property', 'og:locale', config.site.locale],
-        ['property', 'og:image', config.site.image && absoluto(config.site.url, config.site.image)],
-        ['name', 'twitter:card', config.site.image ? 'summary_large_image' : 'summary'],
+        ['property', 'og:image', abs(config.site.image)],
+        ['name', 'twitter:card', abs(config.site.image) ? 'summary_large_image' : 'summary'],
         ['name', 'twitter:site', config.site.twitter],
       ]
     : [['name', 'robots', 'noindex,nofollow']];
@@ -218,7 +282,11 @@ export function verificar(config, rotas) {
   if (!config.indexable) return problemas;
 
   const url = config.site?.url ?? '';
-  if (!/^https?:\/\/[^/]+/i.test(url)) problemas.push(`site.url inválido ("${url}")`);
+  if (url === URL_AUTO)
+    problemas.push(
+      'site.url é "auto" e não há SITE_URL — sitemap.xml não gerado (definir SITE_URL=https://… no build)',
+    );
+  else if (!/^https?:\/\/[^/]+/i.test(url)) problemas.push(`site.url inválido ("${url}")`);
   else if (url.replace(/\/+$/, '') === URL_POR_CONFIGURAR)
     problemas.push(`site.url ainda é o exemplo (${URL_POR_CONFIGURAR}) — pôr o domínio público`);
 
@@ -249,6 +317,142 @@ export function verificar(config, rotas) {
     if (excluido(config.exclude, rota)) continue;
     if (!encontrarPagina(pages, rota)) problemas.push(`${rota}: rota sem entrada em pages`);
   }
+  return problemas;
+}
+
+/**
+ * As imagens de partilha a verificar: `site.image` e a de cada página
+ * indexável, sem repetidas.
+ * @param {Config} config
+ * @returns {{ onde: string, url: string }[]}
+ */
+export function imagensDePartilha(config) {
+  if (!config.indexable) return [];
+  /** @type {Map<string, string>} */
+  const imagens = new Map();
+  if (config.site?.image) imagens.set(config.site.image, 'site.image');
+  for (const [caminho, p] of Object.entries(config.pages ?? {})) {
+    if (!p.image || p.noindex || excluido(config.exclude, caminho)) continue;
+    if (!imagens.has(p.image)) imagens.set(p.image, caminho);
+  }
+  return [...imagens].map(([url, onde]) => ({ onde, url }));
+}
+
+/**
+ * Os problemas de uma imagem de partilha. O WhatsApp (e o Facebook) não
+ * mostram WebP, SVG nem AVIF, e ignoram imagens acima de ~300 KB.
+ * @param {string} onde  `site.image` ou o caminho da página
+ * @param {string} url
+ * @param {number | null | undefined} bytes  tamanho no disco; `null` = não existe; `undefined` = não verificado
+ */
+export function problemasImagem(onde, url, bytes) {
+  /** @type {string[]} */
+  const problemas = [];
+  const ext = url
+    .split(/[?#]/)[0]
+    ?.match(/\.([a-z0-9]+)$/i)?.[1]
+    ?.toLowerCase();
+  if (ext && ['webp', 'svg', 'avif'].includes(ext))
+    problemas.push(
+      `${onde}: imagem ${url} em ${ext.toUpperCase()} — o WhatsApp não a mostra (usar JPG ou PNG)`,
+    );
+  if (bytes === null) problemas.push(`${onde}: imagem ${url} não existe`);
+  else if (bytes !== undefined && bytes > IMAGEM_MAX_BYTES)
+    problemas.push(
+      `${onde}: imagem ${url} com ${Math.round(bytes / 1024)} KB — o WhatsApp ignora acima de ~300 KB`,
+    );
+  return problemas;
+}
+
+/**
+ * Lê do `angular.json` o que interessa ao SSR de um projecto: se tem SSR e o
+ * `security.allowedHosts`. Escolhe o projecto cujo `root` é `raiz` (a pasta do
+ * `seo.config.json`, relativa ao `angular.json`), ou o único que houver.
+ *
+ * O `NG_ALLOWED_HOSTS` (separado por vírgulas) junta-se à lista, como faz o
+ * `@angular/ssr`: sem isto, quem o define no build teria um falso aviso.
+ * @param {any} angularJson
+ * @param {string} raiz  `''` na raiz do workspace
+ * @param {string} [ngAllowedHosts]  a variável de ambiente `NG_ALLOWED_HOSTS`
+ * @returns {{ ssr: boolean, allowedHosts: string[] } | null}
+ */
+export function servidorDoAngularJson(angularJson, raiz, ngAllowedHosts) {
+  const projectos = Object.values(angularJson?.projects ?? {}).filter(
+    (p) => /** @type {any} */ (p)?.projectType === 'application',
+  );
+  const alvo = normalizar(raiz);
+  const projecto = /** @type {any} */ (
+    projectos.find((p) => normalizar(/** @type {any} */ (p).root ?? '') === alvo) ??
+      (projectos.length === 1 ? projectos[0] : undefined)
+  );
+  const opcoes = projecto?.architect?.build?.options;
+  if (!opcoes) return null;
+  return {
+    ssr: !!opcoes.server || opcoes.outputMode === 'server' || !!opcoes.ssr,
+    allowedHosts: [
+      ...(opcoes.security?.allowedHosts ?? []),
+      ...(ngAllowedHosts ?? '')
+        .split(',')
+        .map((h) => h.trim())
+        .filter(Boolean),
+    ],
+  };
+}
+
+/** A mesma regra do `@angular/ssr`: `*`, nome exacto ou `*.dominio`. @param {string} host @param {string[]} lista */
+export function hostPermitido(host, lista) {
+  return lista.some(
+    (h) => h === '*' || h === host || (h.startsWith('*.') && host.endsWith(h.slice(1))),
+  );
+}
+
+/**
+ * Avisos sobre o servidor (SSR) que partem a pré-visualização sem erro visível:
+ *
+ * - host do site fora de `allowedHosts`: o `@angular/ssr` recusa o pedido e
+ *   cai para render no cliente; os robôs vêem o index.html genérico;
+ * - rotas em `Prerender` sem domínio fixo: o HTML gerado no build fica com o
+ *   domínio de exemplo (ou sem domínio) para sempre.
+ * @param {Config} config  já com o `SITE_URL` aplicado
+ * @param {{ ssr: boolean, allowedHosts: string[] } | null} servidor
+ * @param {boolean} temPrerender  `app.routes.server.ts` usa `RenderMode.Prerender`
+ */
+export function verificarServidor(config, servidor, temPrerender) {
+  /** @type {string[]} */
+  const problemas = [];
+  if (!config.indexable || !servidor?.ssr) return problemas;
+  const url = config.site?.url ?? '';
+  const alternativa = '(ou NG_ALLOWED_HOSTS / allowedHosts no server.ts)';
+
+  if (url === URL_AUTO) {
+    if (!servidor.allowedHosts.some((h) => h !== 'localhost'))
+      problemas.push(
+        'angular.json: security.allowedHosts só tem localhost — com site.url "auto", o SSR cai para ' +
+          `render no cliente noutros domínios ${alternativa}; túnel em desenvolvimento: "*.trycloudflare.com"`,
+      );
+  } else {
+    let host = '';
+    try {
+      host = new URL(url).hostname;
+    } catch {
+      // site.url inválido: já assinalado por verificar().
+    }
+    if (
+      host &&
+      host !== new URL(URL_POR_CONFIGURAR).hostname &&
+      !hostPermitido(host, servidor.allowedHosts)
+    )
+      problemas.push(
+        `angular.json: security.allowedHosts não inclui "${host}" — o SSR cai para render no cliente ${alternativa}`,
+      );
+  }
+
+  const exemplo = url.replace(/\/+$/, '') === URL_POR_CONFIGURAR;
+  if (temPrerender && (exemplo || url === URL_AUTO))
+    problemas.push(
+      `app.routes.server.ts: rotas em Prerender com site.url ${exemplo ? 'de exemplo' : '"auto" sem SITE_URL'} — ` +
+        'o og:image e o canónico ficam presos ao build (usar RenderMode.Server ou SITE_URL no build)',
+    );
   return problemas;
 }
 

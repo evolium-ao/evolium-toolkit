@@ -1,19 +1,25 @@
 #!/usr/bin/env node
 // @ts-check
 import { existsSync } from 'node:fs';
-import { readFile, rm, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, rm, stat, writeFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import {
   CABECALHO,
   MARCA_SITEMAP,
   aplicarBlocoIndex,
   blocoIndex,
   caminhosIndexaveis,
+  comSiteUrl,
   extrairRotas,
   gerarRobots,
   gerarSitemap,
+  imagensDePartilha,
+  problemasImagem,
+  servidorDoAngularJson,
+  temDominio,
   verificar,
+  verificarServidor,
 } from './evo-seo-lib.mjs';
 
 /**
@@ -31,6 +37,9 @@ import {
  *   --check   só verifica, não escreve nada
  *   --strict  sai com código 1 se houver problemas (para o CI)
  *   --quiet   não diz que ficheiros actualizou
+ *
+ * A variável de ambiente SITE_URL sobrepõe o site.url (necessária com
+ * "site.url": "auto", para o sitemap e o robots.txt terem domínio).
  *
  * Só toca em ficheiros que ele próprio gerou: um robots.txt ou sitemap.xml
  * escrito à mão (sem o cabeçalho do evo-seo) fica como está.
@@ -58,7 +67,7 @@ if (!existsSync(caminhoConfig)) {
 /** @type {import('./evo-seo-lib.mjs').Config} */
 let config;
 try {
-  config = JSON.parse(await readFile(caminhoConfig, 'utf-8'));
+  config = comSiteUrl(await lerJson(caminhoConfig), process.env['SITE_URL']);
 } catch (erro) {
   console.error(
     `[evo-seo] ${rel(caminhoConfig)} não é JSON válido: ${/** @type {Error} */ (erro).message}`,
@@ -71,9 +80,15 @@ const avisos = [];
 /** @type {string[]} */
 const actualizados = [];
 
+const fontes = await lerFontes();
 if (!opcao('--check')) await sincronizar();
 
-const problemas = [...avisos, ...verificar(config, await lerRotas())];
+const problemas = [
+  ...avisos,
+  ...verificar(config, await lerRotas()),
+  ...(await verificarImagens()),
+  ...verificarServidor(config, await lerServidor(), await temPrerender()),
+];
 
 if (actualizados.length && !opcao('--quiet')) {
   console.log(`[evo-seo] actualizado: ${actualizados.join(', ')}`);
@@ -86,24 +101,30 @@ if (problemas.length) {
 
 // ================================================================== passos
 
+/** JSON de um ficheiro, aceitando o BOM que o Bloco de Notas e o PowerShell escrevem. */
+async function lerJson(/** @type {string} */ caminho) {
+  return JSON.parse((await readFile(caminho, 'utf-8')).replace(/^﻿/, ''));
+}
+
 async function sincronizar() {
   const pasta = join(base, config.outDir ?? 'public');
   await mkdir(pasta, { recursive: true });
 
   await escreverGerado(join(pasta, 'robots.txt'), gerarRobots(config), CABECALHO);
 
-  const sitemap = gerarSitemap(config);
+  const sitemap = gerarSitemap(config, fontes);
   const caminhoSitemap = join(pasta, 'sitemap.xml');
   if (sitemap) {
-    const n = caminhosIndexaveis(config).length;
+    const n = caminhosIndexaveis(config, fontes).length;
     await escreverGerado(
       caminhoSitemap,
       sitemap,
       MARCA_SITEMAP,
       `sitemap.xml (${n} ${n === 1 ? 'página' : 'páginas'})`,
     );
-  } else if (existsSync(caminhoSitemap)) {
+  } else if (temDominio(config) && existsSync(caminhoSitemap)) {
     // Projecto passou a privado: um sitemap antigo anunciaria as páginas.
+    // (Com "auto" sem SITE_URL não se apaga: o build do CI, com SITE_URL, volta a gerá-lo.)
     const actual = await readFile(caminhoSitemap, 'utf-8');
     if (actual.includes(MARCA_SITEMAP)) {
       await rm(caminhoSitemap);
@@ -161,4 +182,78 @@ async function lerRotas() {
     return null;
   }
   return extrairRotas(await readFile(caminho, 'utf-8'), ts);
+}
+
+/**
+ * Os itens de cada `source` (padrões `:param`), para o sitemap. Um ficheiro em
+ * falta ou que não seja um array JSON dá um aviso e fica de fora.
+ * @returns {Promise<Record<string, unknown[]>>}
+ */
+async function lerFontes() {
+  /** @type {Record<string, unknown[]>} */
+  const fontes = {};
+  for (const [chave, p] of Object.entries(config.pages ?? {})) {
+    if (!p.source || !chave.includes(':')) continue;
+    const caminho = join(base, p.source);
+    try {
+      const itens = await lerJson(caminho);
+      if (Array.isArray(itens)) fontes[chave] = itens;
+      else avisos.push(`${chave}: source ${rel(caminho)} não é um array JSON`);
+    } catch {
+      avisos.push(`${chave}: source ${rel(caminho)} não existe ou não é JSON válido`);
+    }
+  }
+  return fontes;
+}
+
+/**
+ * Formato e tamanho das imagens de partilha. O disco só se consulta quando o
+ * `outDir` é servido na raiz do site (`public/`, o padrão do Angular): aí
+ * `/og.jpg` é `public/og.jpg`. Imagens remotas só têm o formato verificado.
+ */
+async function verificarImagens() {
+  const pasta = join(base, config.outDir ?? 'public');
+  const naRaiz = basename(pasta) === 'public';
+  /** @type {string[]} */
+  const problemas = [];
+  for (const { onde, url } of imagensDePartilha(config)) {
+    /** @type {number | null | undefined} */
+    let bytes;
+    if (naRaiz && !/^https?:\/\//i.test(url)) {
+      const ficheiro = join(pasta, decodeURIComponent(url.split(/[?#]/)[0] ?? ''));
+      bytes = await stat(ficheiro).then(
+        (s) => s.size,
+        () => null,
+      );
+    }
+    problemas.push(...problemasImagem(onde, url, bytes));
+  }
+  return problemas;
+}
+
+/**
+ * O `angular.json` mais próximo, subindo a partir da pasta do config.
+ * @returns {Promise<{ ssr: boolean, allowedHosts: string[] } | null>}
+ */
+async function lerServidor() {
+  for (let pasta = base; ; pasta = dirname(pasta)) {
+    const caminho = join(pasta, 'angular.json');
+    if (existsSync(caminho)) {
+      try {
+        const raiz = relative(pasta, base).replaceAll('\\', '/');
+        return servidorDoAngularJson(await lerJson(caminho), raiz, process.env['NG_ALLOWED_HOSTS']);
+      } catch {
+        return null;
+      }
+    }
+    if (dirname(pasta) === pasta) return null;
+  }
+}
+
+/** `true` se o `app.routes.server.ts` (ao lado das rotas) usa `RenderMode.Prerender`. */
+async function temPrerender() {
+  const rotas = join(base, config.routes ?? 'src/app/app.routes.ts');
+  const caminho = join(dirname(rotas), 'app.routes.server.ts');
+  if (!existsSync(caminho)) return false;
+  return /RenderMode\.Prerender/.test(await readFile(caminho, 'utf-8'));
 }

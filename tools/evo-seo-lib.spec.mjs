@@ -6,10 +6,17 @@ import {
   aplicarBlocoIndex,
   blocoIndex,
   caminhosIndexaveis,
+  comSiteUrl,
+  expandirPadrao,
   extrairRotas,
   gerarRobots,
   gerarSitemap,
+  hostPermitido,
+  imagensDePartilha,
+  problemasImagem,
+  servidorDoAngularJson,
   verificar,
+  verificarServidor,
 } from '../projects/toolkit/bin/evo-seo-lib.mjs';
 
 const DESCRICAO = 'x'.repeat(130);
@@ -56,6 +63,130 @@ describe('sitemap.xml', () => {
 
   it('privado: sem sitemap', () => {
     expect(gerarSitemap(config({ indexable: false }))).toBeNull();
+  });
+
+  it('padrão :param com source: uma entrada por item, codificada', () => {
+    const fontes = {
+      '/artigos/:id': [{ id: 'cafe' }, { id: 'chá verde' }, { nome: 'sem id' }],
+    };
+    expect(caminhosIndexaveis(config(), fontes)).toEqual([
+      '/',
+      '/artigos/cafe',
+      '/artigos/ch%C3%A1%20verde',
+      '/precos',
+    ]);
+    expect(gerarSitemap(config(), fontes)).toContain('<loc>https://loja.ao/artigos/cafe</loc>');
+  });
+
+  it('expandirPadrao: aceita itens texto e vários parâmetros', () => {
+    expect(expandirPadrao('/t/:slug', ['a', 'b'])).toEqual(['/t/a', '/t/b']);
+    expect(expandirPadrao('/:cat/:slug', [{ cat: 'x', slug: 'y' }, { cat: 'x' }])).toEqual([
+      '/x/y',
+    ]);
+  });
+});
+
+describe('site.url "auto" e SITE_URL', () => {
+  const auto = () => config({ site: { url: 'auto', name: 'Loja', image: '/og.png' } });
+
+  it('SITE_URL sobrepõe o seo.config.json', () => {
+    const c = comSiteUrl(auto(), 'https://loja.ao/');
+    expect(gerarSitemap(c)).toContain('<loc>https://loja.ao/precos</loc>');
+    expect(comSiteUrl(config(), undefined)).toEqual(config());
+  });
+
+  it('sem SITE_URL: sem sitemap, robots sem Sitemap, index sem URLs absolutos, e um aviso', () => {
+    expect(gerarSitemap(auto())).toBeNull();
+    expect(gerarRobots(auto())).not.toContain('Sitemap:');
+    const bloco = blocoIndex(auto()).join('\n');
+    expect(bloco).not.toContain('og:url');
+    expect(bloco).not.toContain('og:image');
+    expect(bloco).not.toContain('auto');
+    expect(verificar(auto(), null)[0]).toMatch(/site\.url é "auto" e não há SITE_URL/);
+  });
+});
+
+describe('imagens de partilha', () => {
+  it('lista site.image e as das páginas indexáveis, sem repetidas', () => {
+    const c = config({
+      pages: {
+        '/': { image: '/og.png' },
+        '/a': { image: '/a.webp' },
+        '/painel': { image: '/p.png' },
+      },
+    });
+    expect(imagensDePartilha(c)).toEqual([
+      { onde: 'site.image', url: '/og.png' },
+      { onde: '/a', url: '/a.webp' },
+    ]);
+  });
+
+  it('formato, existência e tamanho', () => {
+    expect(problemasImagem('/x', '/x.webp', undefined)).toEqual([
+      '/x: imagem /x.webp em WEBP — o WhatsApp não a mostra (usar JPG ou PNG)',
+    ]);
+    expect(problemasImagem('/x', '/x.jpg', null)).toEqual(['/x: imagem /x.jpg não existe']);
+    expect(problemasImagem('/x', '/x.jpg', 512 * 1024)[0]).toMatch(/512 KB/);
+    expect(problemasImagem('/x', '/x.jpg', 100 * 1024)).toEqual([]);
+  });
+});
+
+describe('servidor (SSR)', () => {
+  const angularJson = (opcoes) => ({
+    projects: {
+      app: { projectType: 'application', root: '', architect: { build: { options: opcoes } } },
+    },
+  });
+
+  it('lê SSR e allowedHosts do angular.json', () => {
+    expect(
+      servidorDoAngularJson(
+        angularJson({ outputMode: 'server', security: { allowedHosts: ['a.ao'] } }),
+        '',
+      ),
+    ).toEqual({ ssr: true, allowedHosts: ['a.ao'] });
+    expect(servidorDoAngularJson(angularJson({}), '')).toEqual({ ssr: false, allowedHosts: [] });
+    // Como o @angular/ssr: o NG_ALLOWED_HOSTS junta-se ao angular.json.
+    expect(
+      servidorDoAngularJson(
+        angularJson({ server: 'src/main.server.ts', security: { allowedHosts: ['localhost'] } }),
+        '',
+        ' loja.ao, *.loja.ao ',
+      ).allowedHosts,
+    ).toEqual(['localhost', 'loja.ao', '*.loja.ao']);
+  });
+
+  it('hostPermitido segue a regra do @angular/ssr', () => {
+    expect(hostPermitido('loja.ao', ['loja.ao'])).toBe(true);
+    expect(hostPermitido('x.trycloudflare.com', ['*.trycloudflare.com'])).toBe(true);
+    expect(hostPermitido('loja.ao', ['localhost'])).toBe(false);
+    expect(hostPermitido('loja.ao', ['*'])).toBe(true);
+  });
+
+  it('avisa quando o host do site não está em allowedHosts', () => {
+    const p = verificarServidor(config(), { ssr: true, allowedHosts: [] }, false);
+    expect(p).toEqual([
+      'angular.json: security.allowedHosts não inclui "loja.ao" — o SSR cai para render no cliente (ou NG_ALLOWED_HOSTS / allowedHosts no server.ts)',
+    ]);
+    expect(verificarServidor(config(), { ssr: true, allowedHosts: ['loja.ao'] }, false)).toEqual(
+      [],
+    );
+    expect(verificarServidor(config(), { ssr: false, allowedHosts: [] }, false)).toEqual([]);
+  });
+
+  it('"auto" só com localhost: avisa e sugere o curinga do túnel', () => {
+    const c = config({ site: { url: 'auto', name: 'L' } });
+    expect(verificarServidor(c, { ssr: true, allowedHosts: ['localhost'] }, false)[0]).toMatch(
+      /\*\.trycloudflare\.com/,
+    );
+  });
+
+  it('Prerender com domínio de exemplo ou "auto" sem SITE_URL', () => {
+    const exemplo = config({ site: { url: 'https://exemplo.ao', name: 'L' } });
+    expect(verificarServidor(exemplo, { ssr: true, allowedHosts: [] }, true)).toEqual([
+      'app.routes.server.ts: rotas em Prerender com site.url de exemplo — o og:image e o canónico ficam presos ao build (usar RenderMode.Server ou SITE_URL no build)',
+    ]);
+    expect(verificarServidor(config(), { ssr: true, allowedHosts: ['loja.ao'] }, true)).toEqual([]);
   });
 });
 
