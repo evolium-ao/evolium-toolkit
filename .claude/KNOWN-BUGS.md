@@ -209,6 +209,27 @@ componente.
 
 ---
 
+## 🔴 `inject()` num `interceptor` de plugin rebenta na repetição após 401 — por confirmar
+
+**Onde:** `projects/toolkit/services/src/lib/kernel/http/dispatch.interceptor.ts`
+
+**Descoberto** em 2026-12-17, por leitura, ao fazer o passo 1 do plano OWASP. Ainda
+**não reproduzido**. O `evoDispatchInterceptor` compõe a cadeia com `reduceRight`
+e chama cada interceptor directamente, sem `runInInjectionContext`, ao contrário
+do que o `withInterceptors()` do Angular faz. Na primeira passagem, a chamada é
+síncrona e ainda corre dentro do contexto do próprio dispatcher, por isso
+funciona. Mas o `authBearerInterceptor` volta a chamar `next()` **de forma
+assíncrona** depois de um 401, depois da renovação ou com o token já renovado. Aí,
+um interceptor de plugin (`interceptors`) que chame `inject()` daria `NG0203`. O
+`auth` não tem interceptors próprios, e por isso os testes não o apanham.
+
+**Para corrigir:** reproduzir num teste (plugin com um interceptor que faça
+`inject()`, mais um 401 seguido de renovação). Se se confirmar, capturar o
+`EnvironmentInjector` no dispatcher e envolver cada interceptor em
+`runInInjectionContext`.
+
+---
+
 ## 🔴 Inconsistência de nomes entre workspace, projecto Angular e repositório
 
 **Onde:** `package.json` (raiz), `angular.json`

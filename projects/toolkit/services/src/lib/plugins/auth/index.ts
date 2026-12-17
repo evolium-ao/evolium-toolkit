@@ -4,3 +4,4 @@ export * from './auth.endpoints';
 export * from './auth.plugin';
 export * from './auth.interceptor';
 export * from './auth.guards';
+export * from './safe-return-url';

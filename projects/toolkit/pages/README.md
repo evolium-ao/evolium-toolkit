@@ -65,6 +65,11 @@ só para mudar uma frase:
 }
 ```
 
+Depois de entrar, a `EvoLoginPage` volta à página que o `evoAuthGuard` bloqueou
+(`?returnUrl=`), mas só se for um caminho desta aplicação, validado por
+`safeReturnUrl()` de `/services`. Um `returnUrl` para fora (`https://…`,
+`//…`, `/\…`) é ignorado e a página usa o `redirectTo`.
+
 ### Theme Studio
 
 ```ts

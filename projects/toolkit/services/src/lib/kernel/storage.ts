@@ -114,6 +114,11 @@ export function cookieStorage(options: EvoCookieStorageOptions = {}): EvoStorage
   }
 
   const doc = inject(DOCUMENT);
+  // Igual ao ramo do servidor: `Secure` salvo pedido explícito em contrário.
+  // O Chrome aceita `Secure` em http://localhost (verificado; o localhost conta
+  // como contexto seguro). Para servir em http
+  // noutro anfitrião (ex.: um IP da rede local), passar `secure: false`.
+  const seguro = options.secure === false ? '' : '; Secure';
 
   return {
     get: (chave) => parseCookies(doc.cookie)[prefixo + chave] ?? null,
@@ -121,7 +126,7 @@ export function cookieStorage(options: EvoCookieStorageOptions = {}): EvoStorage
       const idade = opcoes?.maxAgeSeconds ? `; Max-Age=${opcoes.maxAgeSeconds}` : '';
       doc.cookie =
         `${prefixo}${chave}=${encodeURIComponent(valor)}` +
-        `; Path=${caminho}; SameSite=${sameSite}${idade}`;
+        `; Path=${caminho}; SameSite=${sameSite}${seguro}${idade}`;
     },
     remove: (chave) => {
       doc.cookie = `${prefixo}${chave}=; Path=${caminho}; Max-Age=0`;

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EvoButton, EvoField, EvoInput } from '@evolium-kit/toolkit/components';
 import { EvoAuthShell } from '@evolium-kit/toolkit/layouts';
-import { EvoAuth, EvoError } from '@evolium-kit/toolkit/services';
+import { EvoAuth, EvoError, safeReturnUrl } from '@evolium-kit/toolkit/services';
 import { EvoPageCopy } from '../page-types';
 
 const COPY: EvoPageCopy = {
@@ -45,6 +45,7 @@ export class EvoLoginPage {
 
   private readonly auth = inject(EvoAuth);
   private readonly router = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
   private readonly fb = inject(NonNullableFormBuilder);
 
   protected readonly form = this.fb.group({
@@ -83,7 +84,10 @@ export class EvoLoginPage {
     this.aEntrar.set(true);
     try {
       await this.auth.login(this.form.getRawValue());
-      await this.router.navigateByUrl(this.redirectTo());
+      // O `?returnUrl=` vem do evoAuthGuard, mas também pode vir de um link
+      // malicioso: só é seguido se for um caminho desta aplicação (OWASP A01).
+      const pedido = this.rota.snapshot.queryParamMap.get('returnUrl');
+      await this.router.navigateByUrl(safeReturnUrl(pedido, this.redirectTo()));
     } catch (erro) {
       const evo = erro as EvoError;
       this.erro.set(

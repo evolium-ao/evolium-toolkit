@@ -4,7 +4,7 @@ O que está feito, o que falta, e a ordem sugerida. Actualizar sempre que uma
 fase muda de estado — este ficheiro serve para não repetir trabalho já feito
 nem esquecer o que falta.
 
-_Última actualização: 2026-12-10, sobre a versão **0.5.0** (entry point **`/seo`** e CLI `evo-seo`; release no PR #7), mais melhorias ao `/seo` por publicar. A **0.4.0** foi a primeira publicada no **npm público**._
+_Última actualização: 2026-12-17, sobre a versão **0.5.0** (entry point **`/seo`** e CLI `evo-seo`; release no PR #7), mais melhorias ao `/seo` e o passo 1 do plano de segurança OWASP, ambos por publicar. A **0.4.0** foi a primeira publicada no **npm público**._
 
 ## Feito
 
@@ -31,9 +31,9 @@ _Última actualização: 2026-12-10, sobre a versão **0.5.0** (entry point **`/
 `EvoPagination`, `EvoDrawer` (+ `EvoDrawerService`), `EvoMenu`, `EvoTabs`,
 `EvoProgressBar`, `EvoTooltip`, `EvoToast` (`EvoToastService`).
 
-Testes: **640** na library (`test:lib`, 34 ficheiros) + **48** nos schematics
+Testes: **676** na library (`test:lib`, 37 ficheiros) + **48** nos schematics
 (3 ficheiros) + **53** nas ferramentas (`test:tools`, 3 ficheiros, inclui o
-`evo-seo`), verificados em 2026-12-10.
+`evo-seo`), verificados em 2026-12-17.
 
 **Publicado:** `0.1.0` (2026-09-23), `0.1.1` (2026-09-24, correcção do
 `ng add`/Theme Studio — ver `.claude/PROJECT_OVERVIEW.md`, bug #10), depois
@@ -60,6 +60,30 @@ Objectivo: qualquer pessoa instala `@evolium-kit/toolkit` sem token nem `.npmrc`
 - [ ] Validar `ng add` sem token numa máquina limpa e fechar o bug 🟢 do `KNOWN-BUGS.md`
 - [ ] Migrar os projectos consumidores (apagar `@evolium-kit:registry` do `.npmrc`, regenerar o lockfile)
 - [ ] Depois de 1 ou 2 releases, marcar como deprecated ou apagar as versões do GitHub Packages
+
+## Em curso: segurança OWASP Top 10:2025 (decidida em 2026-12-17)
+
+Objectivo: uma app construída com a toolkit é segura por omissão, **seja qual for o
+backend**. A mesma API pode servir web e mobile, por isso o modo "tokens no corpo" tem
+de ser suportado e endurecido, e não só o cookie `HttpOnly`. Decisões: lógica de sessão,
+pedidos e permissões em `/services`; entry point novo `/security` (só depende de `/core`)
+apenas com `provideEvoSecurity()`, CSP, Trusted Types e XSRF; `ErrorHandler` com toast e
+página 500 em `/pages`; as verificações **só avisam**, nunca falham o build. O BFF
+(servidor SSR a converter tokens em cookie `HttpOnly`) fica de fora por agora.
+
+- [x] **Passo 1** (2026-12-17, por publicar): Bearer só para origens de confiança
+      (`trustedOrigins`), renovação single-flight, `Secure` no `cookieStorage()` do
+      navegador, `safeReturnUrl()` e `?returnUrl=` seguido pela `EvoLoginPage`
+- [ ] Passo 2: estratégias de sessão `cookie` (HttpOnly + `withCredentials` + XSRF) e
+      `token` (refresh token em memória por omissão; `sessionStorage` opcional; aviso
+      com `localStorage`); distinguir 401 de falha de rede no refresh; logout por
+      inactividade sincronizado entre abas
+- [ ] Passo 3: entry point `/security` — CSP com nonce, Trusted Types, interceptor XSRF
+      para origens permitidas (o do Angular só cobre a mesma origem); pergunta no `ng add`
+- [ ] Passo 4: `ErrorHandler` global com `EvoToast` e página 500 (status certo no SSR) em `/pages`
+- [ ] Passo 5: CLI `evo-security check` no `prebuild` (só avisos), `docs/security.md`,
+      regras no `AGENTS.md` gerado; `evoPermissionGuard`/`*evoCan`; SSRF no `endpoint()`;
+      eventos de segurança genéricos no kernel
 
 ## Em falta
 

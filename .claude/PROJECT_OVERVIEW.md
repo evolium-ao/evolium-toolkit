@@ -68,7 +68,8 @@ projects/toolkit/
 ├── services/src/lib/
 │   ├── kernel/                  types, registry, bootstrap, provide-evo-services
 │   │   └── http/                endpoint(), EvoHttp, evoDispatchInterceptor
-│   └── plugins/auth/             authPlugin(), guards, interceptor
+│   └── plugins/auth/             authPlugin(), guards, interceptor, bearer-policy (origens
+│                                 de confiança do Bearer), safeReturnUrl()
 ├── crud/src/lib/
 │   ├── crud.plugin.ts           crudPlugin()
 │   ├── crud.types.ts, crud.adapters.ts, crud.hooks.ts, form-errors.ts
@@ -137,8 +138,12 @@ EvoLoginPage → inject(EvoAuth).login() → POST /auth/login (anonymous: true)
 adoptSession() → signal interno + ctx.storage.set('has-session', '1')
    ↓
 pedidos seguintes → authBearerInterceptor (sharedInterceptors) acrescenta Bearer
+                    só se a origem for de confiança (app, withBaseUrl, trustedOrigins)
    ↓ (se 401)
 auth.refreshToken() → POST /auth/refresh (anonymous: true — evita ciclo infinito)
+                      single-flight: 401 simultâneos partilham uma só renovação
+   ↓
+EvoLoginPage → navigateByUrl(safeReturnUrl(?returnUrl, redirectTo))
 ```
 
 `EvoAuth` é um `InjectionToken` dedicado; `EvoResourceRegistry.get('auth')`

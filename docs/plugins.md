@@ -156,6 +156,15 @@ precisamente quem mais precisa do token — faria todos os pedidos sem
 correr a aplicação a sério; um teste que só registe o `authPlugin()` sozinho
 não o apanha.
 
+Um `sharedInterceptor` vê pedidos de **todos** os plugins, por isso também tem
+de decidir **para onde** pode mandar o que acrescenta. O Bearer só segue para
+origens de confiança: a da aplicação, a do `withBaseUrl()` e as de
+`trustedOrigins` (`withPlugin(authPlugin(), { trustedOrigins: [...] })`). Um
+plugin que fale com um serviço de terceiros não lhe entrega o token por
+acidente. Um interceptor partilhado novo que acrescente credenciais deve seguir
+a mesma regra. Ver "Segurança da sessão" no
+[`README` do `/services`](../projects/toolkit/services/README.md).
+
 ## Estender um plugin sem fork
 
 O plugin de autenticação expõe `adoptSession()` como ponto de extensão

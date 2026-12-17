@@ -1,12 +1,21 @@
-import { InjectionToken, Signal, computed, signal } from '@angular/core';
+import { DOCUMENT, InjectionToken, Signal, computed, signal } from '@angular/core';
 import { EvoPlugin, EvoPluginContext } from '../../kernel/types';
 import { authBearerInterceptor } from './auth.interceptor';
 import { authEndpoints } from './auth.endpoints';
 import { EvoCredentials, EvoRegisterPayload, EvoSession, EvoUser } from './auth.models';
+import { EVO_AUTH_BEARER_POLICY, createBearerPolicy } from './bearer-policy';
 
 export interface EvoAuthConfig {
   /** Margem, em segundos, para considerar o token expirado antes do tempo. */
   readonly refreshSkewSeconds?: number;
+  /**
+   * Origens extra (exactas, ex.: `https://ficheiros.exemplo.ao`) que podem
+   * receber o `Authorization: Bearer`.
+   *
+   * Por omissão o token só vai para a origem da aplicação e para a do
+   * `withBaseUrl()`. Um pedido para qualquer outra origem sai sem token.
+   */
+  readonly trustedOrigins?: readonly string[];
 }
 
 export interface EvoAuthApi {
@@ -77,6 +86,8 @@ export function authPlugin(): EvoPlugin<EvoAuthApi> {
   // Preenchido em setup(); o provider de EvoAuth lê-o por fábrica, que só é
   // executada quando alguém injecta o token — sempre depois do bootstrap.
   let api: EvoAuthApi;
+  // Idem; antes do setup() falha fechado — nenhum pedido leva token.
+  let podeLevarToken: (url: string) => boolean = () => false;
 
   return {
     name: 'auth',
@@ -84,7 +95,12 @@ export function authPlugin(): EvoPlugin<EvoAuthApi> {
     // Partilhado, e não `interceptors`: o Bearer tem de ir também nos pedidos
     // que outros plugins fazem — é esse o ponto de ter autenticação central.
     sharedInterceptors: [authBearerInterceptor],
-    providers: [{ provide: EvoAuth, useFactory: () => api }],
+    providers: [
+      { provide: EvoAuth, useFactory: () => api },
+      // Indirecção por função: o valor é lido a cada pedido, e não fixado na
+      // primeira injecção, que podia acontecer antes do setup().
+      { provide: EVO_AUTH_BEARER_POLICY, useValue: (url: string) => podeLevarToken(url) },
+    ],
 
     // Sem `routes`. As páginas de /auth/* vivem em @evolium-kit/toolkit/pages, que
     // por sua vez importa este entry point para consumir o resource `auth` —
@@ -97,7 +113,17 @@ export function authPlugin(): EvoPlugin<EvoAuthApi> {
       const margem = (config.refreshSkewSeconds ?? 0) * 1000;
       const client = ctx.http.client(authEndpoints);
 
+      podeLevarToken = createBearerPolicy({
+        baseUrl: ctx.baseUrl,
+        trustedOrigins: config.trustedOrigins,
+        appOrigin: ctx.isServer ? null : (ctx.injector.get(DOCUMENT).location?.origin ?? null),
+      });
+
       const sessao = signal<EvoSession | null>(null);
+      // Single-flight: enquanto houver uma renovação em curso, quem pedir outra
+      // recebe a mesma promessa. Com refresh tokens rotativos, duas renovações
+      // paralelas usariam o mesmo token e a segunda terminaria a sessão.
+      let renovacaoEmCurso: Promise<EvoUser | null> | null = null;
 
       const adoptSession = (nova: EvoSession): void => {
         sessao.set(nova);
@@ -153,17 +179,22 @@ export function authPlugin(): EvoPlugin<EvoAuthApi> {
           });
         },
 
-        async refreshToken() {
-          try {
-            const nova = await client.refreshToken();
-            adoptSession(nova);
-            return nova.user;
-          } catch {
-            // Renovação falhada é um estado normal — sessão terminada —
-            // e não um erro para mostrar ao utilizador.
-            limpar();
-            return null;
-          }
+        refreshToken() {
+          renovacaoEmCurso ??= (async (): Promise<EvoUser | null> => {
+            try {
+              const nova = await client.refreshToken();
+              adoptSession(nova);
+              return nova.user;
+            } catch {
+              // Renovação falhada é um estado normal — sessão terminada —
+              // e não um erro para mostrar ao utilizador.
+              limpar();
+              return null;
+            } finally {
+              renovacaoEmCurso = null;
+            }
+          })();
+          return renovacaoEmCurso;
         },
 
         async logout() {

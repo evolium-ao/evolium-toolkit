@@ -102,6 +102,45 @@ export const routes: Routes = [
 ];
 ```
 
+> **Os guards só controlam a navegação, não protegem dados.** Quem chama a API
+> directamente passa ao lado deles. A autorização tem de ser sempre verificada
+> no backend; os guards servem para a interface não mostrar o que o utilizador
+> não pode usar.
+
+### Segurança da sessão
+
+O plugin de auth aplica estas regras sem configuração:
+
+- **O Bearer só vai para origens de confiança**: a da aplicação (todos os URLs
+  relativos), a do `withBaseUrl()` e as de `trustedOrigins`. Um pedido para
+  qualquer outra origem sai **sem** token e, num 401, não tenta renovar. Fecha
+  também o truque `https://api.x@outro.ao`, em que um `path` a começar por `@`
+  muda a origem real do pedido. Em modo dev, cada origem recusada dá um aviso.
+
+  ```ts
+  withPlugin(authPlugin(), { trustedOrigins: ['https://ficheiros.evolium.ao'] });
+  ```
+
+- **A renovação é single-flight**: vários 401 ao mesmo tempo partilham um só
+  `POST /auth/refresh`. Um pedido que saiu com um token entretanto renovado é
+  repetido com o novo, sem nova renovação. Isto importa com refresh tokens
+  rotativos, em que duas renovações paralelas terminariam a sessão.
+- **`safeReturnUrl(valor, fallback)`** valida um destino de redireccionamento
+  vindo de fora e só o devolve se for um caminho da aplicação. A `EvoLoginPage`
+  usa-o para seguir o `?returnUrl=` que o `evoAuthGuard` acrescenta. Quem
+  escrever a sua própria página de login deve fazer o mesmo:
+
+  ```ts
+  const destino = safeReturnUrl(route.snapshot.queryParamMap.get('returnUrl'), '/painel');
+  await router.navigateByUrl(destino);
+  ```
+
+- **`cookieStorage()` marca os cookies como `Secure`** no navegador e no
+  servidor. O Chrome aceita-o em `http://localhost` (verificado no playground;
+  outros navegadores por confirmar). Para servir em
+  `http` noutro anfitrião (por exemplo, um IP da rede local), passar
+  `cookieStorage({ secure: false })` só nesse ambiente.
+
 ---
 
 ## Parte 2 — Escrever um plugin novo
@@ -316,14 +355,16 @@ configuração da aplicação.
 
 ### Armadilhas conhecidas
 
-| Sintoma                               | Causa                             | Solução                                           |
-| ------------------------------------- | --------------------------------- | ------------------------------------------------- |
-| `resource "x" não registado`          | falta o plugin                    | `withPlugin(xPlugin())`                           |
-| o interceptor do plugin não corre     | falta o `evoDispatchInterceptor`  | acrescentar ao `provideHttpClient`                |
-| ciclo infinito de refresh             | `/auth/refresh` não é `anonymous` | `anonymous: true` no endpoint                     |
-| `ctx.resolve('y')` falha em `setup()` | `y` não está em `dependsOn`       | declarar a dependência, ou mover para `augment()` |
-| sessão perde-se ao hidratar           | uso de `localStorage`             | usar `ctx.storage`                                |
-| `[evo] ciclo de dependências`         | `dependsOn` circular              | quebrar o ciclo com `augment()`                   |
+| Sintoma                                                        | Causa                             | Solução                                              |
+| -------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------- |
+| `resource "x" não registado`                                   | falta o plugin                    | `withPlugin(xPlugin())`                              |
+| o interceptor do plugin não corre                              | falta o `evoDispatchInterceptor`  | acrescentar ao `provideHttpClient`                   |
+| ciclo infinito de refresh                                      | `/auth/refresh` não é `anonymous` | `anonymous: true` no endpoint                        |
+| `ctx.resolve('y')` falha em `setup()`                          | `y` não está em `dependsOn`       | declarar a dependência, ou mover para `augment()`    |
+| sessão perde-se ao hidratar                                    | uso de `localStorage`             | usar `ctx.storage`                                   |
+| pedido sai sem `Authorization`, com aviso `[evo] … sem Bearer` | a origem não é de confiança       | acrescentá-la a `trustedOrigins` do `authPlugin`     |
+| cookie da sessão não é gravado em `http://192.168…`            | `cookieStorage()` usa `Secure`    | `cookieStorage({ secure: false })` só nesse ambiente |
+| `[evo] ciclo de dependências`                                  | `dependsOn` circular              | quebrar o ciclo com `augment()`                      |
 
 ### Antes de dar por concluído
 

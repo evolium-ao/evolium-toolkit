@@ -27,6 +27,29 @@ Melhorias ao SEO vindas do primeiro projecto real com SSR (uma loja).
   `public/`.
 - **`ng add`**: num projecto com SSR, escreve o host do `--site-url` (e `localhost`) em
   `security.allowedHosts` do `angular.json`.
+- **`safeReturnUrl(valor, fallback)`** em `/services`: valida um destino de
+  redireccionamento vindo de fora e só aceita caminhos da própria aplicação (OWASP A01,
+  _open redirect_).
+- **`trustedOrigins`** na configuração do `authPlugin`: origens extra que podem receber
+  o Bearer.
+
+### Segurança
+
+Primeiro passo do plano OWASP Top 10:2025.
+
+- **O Bearer só é enviado para origens de confiança**: a da aplicação, a do
+  `withBaseUrl()` e as de `trustedOrigins`. Antes ia para qualquer URL de um pedido de
+  plugin, incluindo `https://api.x@outro.ao`, que um `path` a começar por `@` produz.
+  Para outras origens, o pedido sai sem token e um 401 não dispara renovação.
+  **Mudança de comportamento:** quem fazia pedidos autenticados para uma segunda origem
+  tem de a acrescentar a `trustedOrigins`. Em modo dev há um aviso na consola.
+- **Renovação single-flight**: vários 401 ao mesmo tempo fazem um só `POST /auth/refresh`;
+  um pedido que saiu com um token já renovado é repetido com o novo.
+- **`cookieStorage()` passa a marcar os cookies como `Secure` também no navegador**
+  (o servidor já o fazia). **Mudança de comportamento:** em `http` fora de `localhost`,
+  passar `secure: false`.
+- **A `EvoLoginPage` passa a seguir o `?returnUrl=`** do `evoAuthGuard`, validado por
+  `safeReturnUrl()`; fora da aplicação, usa o `redirectTo` da rota.
 
 ### Corrigido
 
